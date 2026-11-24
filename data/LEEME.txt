@@ -1,0 +1,6 @@
+Acá se guardan los datos del negocio que se cargan desde el panel (/panel → Mi negocio),
+en el archivo negocio.json. No se suben a GitHub ni se copian dentro de la imagen de Docker.
+
+En un servidor Linux, antes del primer "docker compose up", dale permiso al usuario del contenedor:
+
+    sudo chown 1000:1000 data

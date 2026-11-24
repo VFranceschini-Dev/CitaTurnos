@@ -1,0 +1,16 @@
+.env
+.env.*
+secrets
+data
+!.env.example
+.git
+.gitignore
+.vercel
+node_modules
+README.md
+vercel.json
+docker-compose.yml
+Dockerfile
+.dockerignore
+public
+instagram

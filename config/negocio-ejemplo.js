@@ -1,0 +1,45 @@
+// Datos de ejemplo de un negocio. Se usan hasta que el dueño cargue los suyos desde el panel
+// (/panel → Mi negocio). En Docker se guardan en data/negocio.json; en Vercel, en la variable NEGOCIO_JSON.
+export default {
+  nombre: "Peluquería de ejemplo",
+  descripcion: "Cortes, color y tratamientos para el pelo.",
+  direccion: "Av. Siempre Viva 742, Resistencia",
+  instagram: "",
+  whatsapp: "",
+  pagos: "efectivo, transferencia y Mercado Pago",
+  cancelacion: "Se puede cancelar o reprogramar avisando con 24 h de anticipación.",
+  noOfrece: "alisados, uñas, depilación y maquillaje",
+  tono: "vos",
+  color: "#7c4ddb",
+  logo: "",
+  intervalo: 30,
+  diasAgenda: 14,
+  anticipacion: 60,
+  horarios: {
+    domingo: [],
+    lunes: [],
+    martes: [["09:00", "13:00"], ["16:00", "20:00"]],
+    miercoles: [["09:00", "13:00"], ["16:00", "20:00"]],
+    jueves: [["09:00", "13:00"], ["16:00", "20:00"]],
+    viernes: [["09:00", "20:00"]],
+    sabado: [["09:00", "14:00"]],
+  },
+  staff: [
+    { id: "caro", nombre: "Caro", rol: "colorista y cortes" },
+    { id: "nico", nombre: "Nico", rol: "cortes y barbería" },
+  ],
+  servicios: [
+    { id: "corte-dama", nombre: "Corte dama", dur: 60, precio: 18000, staff: ["caro", "nico"], desc: "Lavado, corte y secado a cepillo" },
+    { id: "corte-caballero", nombre: "Corte caballero", dur: 30, precio: 12000, staff: ["nico", "caro"], desc: "Corte con máquina y tijera, lavado incluido" },
+    { id: "barba", nombre: "Arreglo de barba", dur: 30, precio: 8000, staff: ["nico"], desc: "Perfilado con navaja y toalla caliente" },
+    { id: "color-raiz", nombre: "Color de raíz", dur: 90, precio: 35000, staff: ["caro"], desc: "Retoque de color en la raíz, hasta 3 cm de crecimiento" },
+  ],
+  sena: {
+    on: true,
+    pct: 30,
+    desde: 30000,
+    pago: "transferencia al alias que te pasamos al confirmar",
+    plazo: "dentro de las 2 horas de reservar",
+    devol: "Si cancelás o reprogramás con 24 h de anticipación, la seña queda a favor para otro turno. Con menos aviso, se pierde.",
+  },
+};

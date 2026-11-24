@@ -1,0 +1,21 @@
+services:
+  citabot:
+    build: .
+    image: vlf/citabot:latest
+    container_name: citabot
+    restart: unless-stopped
+    ports:
+      - "3000:3000"
+    # La clave de Qwen, Google Calendar y WhatsApp se configuran en el archivo .env
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      PORT: "3000"
+      # Archivo JSON de la cuenta de servicio de Google (se monta desde ./secrets, solo lectura)
+      GOOGLE_SERVICE_ACCOUNT_FILE: /run/secrets/google-service-account.json
+      # Poné TRUST_PROXY=1 en .env solo si el contenedor queda detrás de un proxy (Nginx, Caddy, Traefik)
+    volumes:
+      - ./secrets:/run/secrets:ro
+      # Datos del negocio que se cargan desde el panel (data/negocio.json). No se pierden al actualizar.
+      - ./data:/app/data

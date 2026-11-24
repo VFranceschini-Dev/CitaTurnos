@@ -1,0 +1,470 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Reservá tu turno</title>
+<meta name="description" content="Reservá tu turno online, las 24 horas, con Cita, la asistente del negocio.">
+<meta name="theme-color" content="#7c4ddb">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='11' fill='%237c4ddb'/%3E%3Crect x='10' y='12' width='20' height='18' rx='3' fill='none' stroke='white' stroke-width='2.4'/%3E%3Cpath d='M10 18h20M15 9v5M25 9v5' stroke='white' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Página de turnos del negocio: cabecera con su marca, chat con Cita, información y firma de VLF Soluciones IT.
+   El color principal es el del negocio (se ajusta solo para que se lea bien en modo claro y oscuro). */
+:root {
+  --bg: #f5f4f8; --surface: #ffffff; --surface-2: #f0eef5; --ink: #17151f; --muted: #605b70; --line: #e1dee9;
+  --accent: var(--b-accent, #6c3fd0); --accent-ink: var(--b-ink, #ffffff); --accent-soft: var(--b-soft, #ece5fb);
+  --ok: #1d7a45; --ok-soft: #dcf3e5; --warn: #b4462f; --warn-soft: #fbe4de; --gold: #8a5a12; --gold-soft: #fbefd9;
+  --bubble-bot: #efedf4;
+  --vlf-bg: #0a0a0f; --vlf-text: #ecebf2; --vlf-muted: #a19db0; --vlf-grad: linear-gradient(90deg, #a35cf2, #8f7cf0 45%, #4cd97b);
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e0d13; --surface: #17151e; --surface-2: #201d29; --ink: #ecebf2; --muted: #a29eb1; --line: #2b2834;
+  --accent: var(--b-accent-d, #b08cf6); --accent-ink: var(--b-ink-d, #160f24); --accent-soft: var(--b-soft-d, #2a2140);
+  --ok: #5fd38d; --ok-soft: #173426; --warn: #ef8b74; --warn-soft: #3b201a; --gold: #e3b05a; --gold-soft: #3a2d16;
+  --bubble-bot: #24212e; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e0d13; --surface: #17151e; --surface-2: #201d29; --ink: #ecebf2; --muted: #a29eb1; --line: #2b2834;
+  --accent: var(--b-accent-d, #b08cf6); --accent-ink: var(--b-ink-d, #160f24); --accent-soft: var(--b-soft-d, #2a2140);
+  --ok: #5fd38d; --ok-soft: #173426; --warn: #ef8b74; --warn-soft: #3b201a; --gold: #e3b05a; --gold-soft: #3a2d16;
+  --bubble-bot: #24212e; color-scheme: dark; }
+
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 15px; line-height: 1.5; }
+button, input { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.wrap { max-width: 1120px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Cabecera del negocio */
+.biz { background: linear-gradient(180deg, var(--accent-soft), transparent); border-bottom: 1px solid var(--line); }
+.biz .wrap { display: flex; flex-wrap: wrap; align-items: center; gap: 14px 18px; padding-block: 22px 20px; }
+.avatar { width: 64px; height: 64px; border-radius: 50%; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center;
+  font-family: var(--font-display); font-weight: 700; font-size: 22px; flex: none; overflow: hidden; }
+.avatar.sm { width: 38px; height: 38px; font-size: 14px; }
+.avatar.has-logo { background: #ffffff; border: 1px solid var(--line); padding: 4px; }
+.avatar img { width: 100%; height: 100%; object-fit: contain; border-radius: 50%; display: block; }
+.biz-text { flex: 1; min-width: 220px; }
+.biz h1 { font-family: var(--font-display); font-size: clamp(24px, 4vw, 34px); line-height: 1.1; letter-spacing: -.02em; margin: 0; text-wrap: balance; }
+.biz p { margin: 4px 0 0; color: var(--muted); }
+.links { display: flex; flex-wrap: wrap; gap: 8px; }
+.links a { display: inline-flex; align-items: center; gap: 6px; text-decoration: none; color: var(--ink); background: var(--surface); border: 1px solid var(--line);
+  border-radius: 999px; padding: 7px 13px; font-size: 13px; font-weight: 600; }
+.links a:hover { border-color: var(--accent); }
+.links svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
+
+main.wrap { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 20px; padding-block: 22px 36px; align-items: start; }
+@media (max-width: 860px) { main.wrap { grid-template-columns: minmax(0, 1fr); } }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 16px 18px; min-width: 0; }
+.card h2 { font-family: var(--font-display); font-size: 17px; margin: 0 0 10px; }
+.info { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.note { font-size: 13px; color: var(--muted); margin: 8px 0 0; }
+
+/* Chat */
+.chat { padding: 0; display: flex; flex-direction: column; height: min(680px, calc(100dvh - 40px)); min-height: 460px; overflow: hidden; position: sticky; top: 16px; }
+@media (max-width: 860px) { .chat { position: static; height: 600px; } }
+.chat-head { display: flex; align-items: center; gap: 10px; padding: 12px 16px; border-bottom: 1px solid var(--line); }
+.chat-head b { display: block; }
+.chat-head small { color: var(--muted); font-size: 12px; }
+.dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--ok); margin-right: 5px; vertical-align: 1px; }
+.dot.off { background: var(--gold); }
+.msgs { flex: 1; overflow-y: auto; padding: 16px; display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.msg { max-width: 84%; padding: 9px 14px; border-radius: 18px; white-space: pre-wrap; overflow-wrap: anywhere; }
+.msg.bot { background: var(--bubble-bot); align-self: flex-start; border-bottom-left-radius: 6px; }
+.msg.user { background: var(--accent); color: var(--accent-ink); align-self: flex-end; border-bottom-right-radius: 6px; }
+.msg.err { background: var(--warn-soft); color: var(--warn); }
+.msg.thinking { padding: 12px 14px; }
+.dots { display: inline-flex; gap: 4px; } .dots i { width: 7px; height: 7px; border-radius: 50%; background: var(--muted); animation: blink 1.2s infinite ease-in-out; }
+.dots i:nth-child(2) { animation-delay: .15s; } .dots i:nth-child(3) { animation-delay: .3s; }
+@keyframes blink { 0%, 80%, 100% { opacity: .25; } 40% { opacity: 1; } }
+.event { align-self: center; font-size: 12px; color: var(--muted); background: var(--surface-2); padding: 3px 10px; border-radius: 999px; text-align: center; }
+.event.ok { background: var(--ok-soft); color: var(--ok); font-weight: 600; }
+.choices { align-self: flex-start; display: flex; flex-wrap: wrap; gap: 6px; max-width: 95%; }
+.choices button, .suggest button { background: var(--surface); border: 1px solid var(--accent); color: var(--accent); border-radius: 999px; padding: 5px 12px; font-size: 13px; }
+.choices button:hover, .suggest button:hover { background: var(--accent-soft); }
+.choices button:disabled { opacity: .45; cursor: default; }
+.suggest { display: flex; gap: 6px; overflow-x: auto; padding: 8px 12px 0; scrollbar-width: thin; }
+.suggest button { white-space: nowrap; flex: none; }
+.compose { display: flex; gap: 8px; padding: 10px 12px 12px; }
+.compose input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 999px; padding: 10px 15px; }
+.compose button { border: 0; background: var(--accent); color: var(--accent-ink); border-radius: 999px; padding: 0 18px; font-weight: 600; }
+@media (prefers-reduced-motion: no-preference) { .msg, .event, .choices { animation: msgIn .25s ease-out both; } }
+@keyframes msgIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* Información */
+.svc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.svc li { display: flex; justify-content: space-between; gap: 12px; padding: 9px 0; border-top: 1px solid var(--line); }
+.svc li:first-child { border-top: 0; padding-top: 0; }
+.svc b { display: block; font-weight: 600; }
+.svc small { display: block; color: var(--muted); font-size: 13px; }
+.svc .price { font-family: var(--font-display); font-weight: 600; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.svc .price small { font-family: var(--font-body); font-weight: 400; font-size: 12px; }
+.svc .book { margin-top: 4px; background: transparent; border: 1px solid var(--line); color: var(--accent); border-radius: 999px; padding: 2px 10px; font-size: 12px; font-weight: 600; }
+.svc .book:hover { border-color: var(--accent); }
+.hours { width: 100%; border-collapse: collapse; font-size: 14px; }
+.hours td { padding: 4px 0; border-top: 1px solid var(--line); }
+.hours tr:first-child td { border-top: 0; }
+.hours td:first-child { text-transform: capitalize; color: var(--muted); width: 40%; }
+.hours tr.today td { color: var(--ink); font-weight: 600; }
+.hours .closed { color: var(--muted); }
+.mine { border-color: var(--accent); background: linear-gradient(135deg, var(--accent-soft), transparent 70%), var(--surface); }
+.mine ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.mine li { font-size: 14px; }
+.mine li small { display: block; color: var(--muted); }
+.pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 1px 8px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); }
+
+/* Aviso al reservar */
+.toast { position: fixed; z-index: 60; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+  max-width: min(380px, calc(100vw - 32px)); padding: 14px 16px; border-radius: 16px; background: var(--surface); border: 1px solid var(--ok);
+  box-shadow: 0 20px 50px rgba(0,0,0,.25); opacity: 0; transform: translateY(16px); pointer-events: none; transition: opacity .25s, transform .25s; }
+.toast.show { opacity: 1; transform: none; }
+.toast b { display: block; color: var(--ok); } .toast span { font-size: 13px; color: var(--muted); }
+
+/* Firma de VLF Soluciones IT */
+footer.vlf { background: var(--vlf-bg); color: var(--vlf-muted); position: relative; font-size: 12px; }
+footer.vlf::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 3px; background: var(--vlf-grad); }
+footer.vlf .wrap { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 16px; padding-block: 16px; }
+footer.vlf a { color: var(--vlf-text); text-decoration: none; display: inline-flex; align-items: center; gap: 8px; }
+footer.vlf a:hover .wm { filter: brightness(1.15); }
+.wm { font-family: var(--font-display); font-weight: 700; font-size: 16px; letter-spacing: -.02em; color: #a35cf2; }
+.wm .c { color: var(--vlf-muted); } .wm .u { color: #4cd97b; }
+.wm-sub { font-size: 10px; letter-spacing: .2em; text-transform: uppercase; color: var(--vlf-muted); }
+.example { background: var(--gold-soft); color: var(--gold); text-align: center; font-size: 13px; padding: 6px 16px; }
+</style>
+</head>
+<body>
+<div class="example" id="exampleBar" hidden>Estás viendo datos de ejemplo. El dueño del negocio los cambia desde <a href="/panel">el panel</a>.</div>
+
+<header class="biz">
+  <div class="wrap">
+    <div class="avatar" id="logo" aria-hidden="true"></div>
+    <div class="biz-text">
+      <h1 id="bizName">Reservá tu turno</h1>
+      <p id="bizDesc"></p>
+    </div>
+    <nav class="links" id="links" aria-label="Contacto"></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card chat" aria-label="Chat con Cita, la asistente del negocio">
+    <div class="chat-head">
+      <div class="avatar sm" id="logoSm" aria-hidden="true"></div>
+      <div><b id="chatTitle">Cita</b><small id="mode"><span class="dot off"></span>Conectando…</small></div>
+    </div>
+    <div class="msgs" id="msgs" aria-live="polite"></div>
+    <div class="suggest" id="suggest"></div>
+    <form class="compose" id="compose">
+      <label class="sr" for="msgInput">Mensaje</label>
+      <input id="msgInput" type="text" placeholder="Escribí tu consulta…" autocomplete="off" maxlength="600">
+      <button id="sendBtn" type="submit">Enviar</button>
+    </form>
+  </section>
+
+  <div class="info">
+    <section class="card mine" id="mineCard" hidden aria-labelledby="mineTitle">
+      <h2 id="mineTitle">Tus turnos</h2>
+      <ul id="mineList"></ul>
+      <p class="note">Guardá el código: lo necesitás para cancelar o reprogramar.</p>
+    </section>
+    <section class="card" aria-labelledby="svcTitle">
+      <h2 id="svcTitle">Servicios y precios</h2>
+      <ul class="svc" id="svcList"></ul>
+    </section>
+    <section class="card" aria-labelledby="hoursTitle">
+      <h2 id="hoursTitle">Horarios de atención</h2>
+      <table class="hours" id="hoursTable"></table>
+      <p class="note" id="addr"></p>
+    </section>
+    <section class="card" aria-labelledby="polTitle">
+      <h2 id="polTitle">Seña, pagos y cancelaciones</h2>
+      <p class="note" id="senaTxt" style="margin-top:0"></p>
+      <p class="note" id="pagosTxt"></p>
+      <p class="note" id="cancTxt"></p>
+    </section>
+  </div>
+</main>
+
+<footer class="vlf">
+  <div class="wrap">
+    <span>Turnos online con <b style="color:var(--vlf-text)">CitaBot</b></span>
+    <a href="https://www.instagram.com/vlf_soluciones.it/" target="_blank" rel="noopener" aria-label="Desarrollado por VLF Soluciones IT (Instagram)">
+      <span class="wm"><span class="c">&lt;/&gt;</span>vlf<span class="u">_</span></span>
+      <span class="wm-sub">Soluciones IT</span>
+    </a>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const DIAS = ["domingo", "lunes", "martes", "miercoles", "jueves", "viernes", "sabado"];
+  const DIAS_LABEL = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const money = (n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n || 0);
+  const fmtDur = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) + " min" : ""));
+  const initials = (n) => (String(n).split(/\s+/).filter((w) => w && !/^(de|la|el|los|las|y)$/i.test(w)).slice(0, 2).map((w) => w[0]).join("") || "?").toUpperCase();
+  const waLink = (num, text) => { let d = String(num || "").replace(/\D/g, ""); if (!d) return null; if (!d.startsWith("54")) d = "549" + d.replace(/^0/, "").replace(/^(\d{2,4})15/, "$1"); return "https://wa.me/" + d + (text ? "?text=" + encodeURIComponent(text) : ""); };
+  const ICON = {
+    map: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+    ig: '<svg viewBox="0 0 24 24"><rect x="3.5" y="3.5" width="17" height="17" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.2" cy="6.8" r=".8"/></svg>',
+    wa: '<svg viewBox="0 0 24 24"><path d="M5 18.5l1.1-3.3A7.5 7.5 0 1 1 9 18z"/></svg>',
+  };
+
+  let cfg = null, N = null, mode = "loading", busy = false, turns = [], pending = null;
+
+  // ---------- Marca del negocio: color ajustado para que se lea bien ----------
+  const hex2rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const rgb2hex = (a) => "#" + a.map((v) => Math.round(Math.max(0, Math.min(255, v))).toString(16).padStart(2, "0")).join("");
+  const mix = (a, b, t) => a.map((v, i) => v + (b[i] - v) * t);
+  const lum = (a) => { const c = a.map((v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4); }); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+  const contrast = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const inkFor = (a) => (contrast(a, [255, 255, 255]) >= contrast(a, [16, 16, 20]) ? "#ffffff" : "#101014");
+  function applyColor(hex) {
+    if (!/^#[0-9a-f]{6}$/i.test(hex)) return;
+    const st = document.documentElement.style, c = hex2rgb(hex), white = [255, 255, 255], dark = [23, 21, 30];
+    let L = c; for (let i = 0; i < 14 && contrast(L, white) < 4.5; i++) L = mix(L, [0, 0, 0], 0.12);
+    let D = c; for (let i = 0; i < 14 && contrast(D, dark) < 4.5; i++) D = mix(D, white, 0.15);
+    st.setProperty("--b-accent", rgb2hex(L)); st.setProperty("--b-ink", inkFor(L)); st.setProperty("--b-soft", rgb2hex(mix(L, white, 0.88)));
+    st.setProperty("--b-accent-d", rgb2hex(D)); st.setProperty("--b-ink-d", inkFor(D)); st.setProperty("--b-soft-d", rgb2hex(mix(D, dark, 0.78)));
+    document.querySelector('meta[name="theme-color"]').content = rgb2hex(L);
+  }
+  function renderAvatar(el) {
+    el.textContent = "";
+    if (N.logo) { const img = new Image(); img.alt = ""; img.src = N.logo; el.append(img); el.classList.add("has-logo"); }
+    else el.textContent = initials(N.nombre);
+  }
+
+  // ---------- Información del negocio ----------
+  function renderInfo() {
+    document.title = "Turnos · " + N.nombre;
+    $("bizName").textContent = N.nombre;
+    $("bizDesc").textContent = N.descripcion || "Reservá tu turno online, a cualquier hora.";
+    $("chatTitle").textContent = "Cita · asistente de " + N.nombre;
+    renderAvatar($("logo")); renderAvatar($("logoSm"));
+    const links = $("links"); links.textContent = "";
+    const add = (href, icon, text) => { const a = document.createElement("a"); a.href = href; a.target = "_blank"; a.rel = "noopener"; a.innerHTML = ICON[icon]; a.append(document.createTextNode(text)); links.append(a); };
+    if (N.direccion) add("https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(N.direccion), "map", "Cómo llegar");
+    if (N.instagram) add("https://www.instagram.com/" + encodeURIComponent(N.instagram) + "/", "ig", "@" + N.instagram);
+    const wa = waLink(N.whatsapp, "Hola " + N.nombre + ", tengo una consulta.");
+    if (wa) add(wa, "wa", "WhatsApp");
+
+    const ul = $("svcList"); ul.textContent = "";
+    for (const s of N.servicios) {
+      const li = document.createElement("li");
+      const left = document.createElement("div");
+      const b = document.createElement("b"); b.textContent = s.nombre; left.append(b);
+      const meta = document.createElement("small"); meta.textContent = fmtDur(s.dur) + (s.desc ? " · " + s.desc : ""); left.append(meta);
+      if (cfg.calendar) { const bt = document.createElement("button"); bt.type = "button"; bt.className = "book"; bt.textContent = "Reservar"; bt.onclick = () => send("Quiero reservar " + s.nombre.toLowerCase()); left.append(bt); }
+      const right = document.createElement("div"); right.className = "price"; right.textContent = money(s.precio);
+      if (s.sena) { const sm = document.createElement("small"); sm.textContent = "seña " + money(s.sena); right.append(sm); }
+      li.append(left, right); ul.append(li);
+    }
+
+    const t = $("hoursTable"); t.textContent = ""; const today = new Date().getDay();
+    for (const i of [1, 2, 3, 4, 5, 6, 0]) {
+      const r = N.horarios[DIAS[i]] || [];
+      const tr = document.createElement("tr"); if (i === today) tr.className = "today";
+      const a = document.createElement("td"); a.textContent = DIAS_LABEL[i] + (i === today ? " (hoy)" : "");
+      const b = document.createElement("td"); b.textContent = r.length ? r.map(([x, y]) => x + " a " + y).join(" · ") : "Cerrado"; if (!r.length) b.className = "closed";
+      tr.append(a, b); t.append(tr);
+    }
+    $("addr").textContent = N.direccion ? "📍 " + N.direccion : "";
+    $("senaTxt").textContent = N.senaTexto;
+    $("pagosTxt").textContent = N.pagos ? "Medios de pago: " + N.pagos + "." : "";
+    $("cancTxt").textContent = N.cancelacion || "";
+  }
+
+  // ---------- Mis turnos (se guardan solo en este navegador) ----------
+  const MKEY = "citabot-mis-turnos";
+  const loadMine = () => { try { const a = JSON.parse(localStorage.getItem(MKEY) || "[]"); return Array.isArray(a) ? a : []; } catch (e) { return []; } };
+  const saveMine = (a) => { try { localStorage.setItem(MKEY, JSON.stringify(a.slice(-10))); } catch (e) {} };
+  function renderMine() {
+    const d = new Date(), today = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    const list = loadMine().filter((x) => x && x.fecha >= today);
+    $("mineCard").hidden = !list.length;
+    const ul = $("mineList"); ul.textContent = "";
+    for (const x of list) {
+      const li = document.createElement("li"); li.textContent = x.servicio + " · " + x.dia + " " + x.hora;
+      const sm = document.createElement("small"); sm.textContent = "Con " + x.profesional + " · código " + x.codigo; li.append(sm); ul.append(li);
+    }
+  }
+
+  // ---------- Chat ----------
+  const msgs = $("msgs"), input = $("msgInput"), sendBtn = $("sendBtn");
+  const scroll = () => { msgs.scrollTop = msgs.scrollHeight; };
+  function addMsg(role, text) {
+    const el = document.createElement("div"); el.className = "msg " + role;
+    if (role.includes("thinking")) { const d = document.createElement("span"); d.className = "dots"; d.setAttribute("aria-label", "Cita está escribiendo"); d.append(document.createElement("i"), document.createElement("i"), document.createElement("i")); el.append(d); }
+    else el.textContent = text;
+    msgs.append(el); scroll(); return el;
+  }
+  function addEvent(text, ok) { const el = document.createElement("div"); el.className = "event" + (ok ? " ok" : ""); el.textContent = text; msgs.append(el); scroll(); }
+  function addChoices(items) {
+    const box = document.createElement("div"); box.className = "choices";
+    for (const it of items) { const b = document.createElement("button"); b.type = "button"; b.textContent = it.label;
+      b.onclick = () => { box.querySelectorAll("button").forEach((x) => (x.disabled = true)); it.run(); }; box.append(b); }
+    msgs.append(box); scroll();
+  }
+  let toastTimer = null;
+  function toast(title, detail) {
+    let t = $("toast");
+    if (!t) { t = document.createElement("div"); t.id = "toast"; t.className = "toast"; t.setAttribute("role", "status"); t.append(document.createElement("b"), document.createElement("span")); document.body.append(t); }
+    t.querySelector("b").textContent = title; t.querySelector("span").textContent = detail;
+    void t.offsetHeight; t.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), 6000);
+  }
+  function onBooked(r) {
+    const mine = loadMine(); mine.push({ codigo: r.codigo, servicio: r.servicio, fecha: r.fecha, dia: r.dia, hora: r.hora, profesional: r.profesional }); saveMine(mine); renderMine();
+    addEvent("Turno reservado: " + r.dia + " " + r.hora + " · código " + r.codigo, true);
+    toast("¡Turno confirmado!", r.servicio + " · " + r.dia + " " + r.hora + " con " + r.profesional);
+  }
+  function onCancelled(codigo) { saveMine(loadMine().filter((x) => x.codigo !== String(codigo || "").toUpperCase())); renderMine(); }
+
+  function setMode(m) {
+    mode = m; const el = $("mode"); el.textContent = "";
+    const d = document.createElement("span"); d.className = "dot" + (m === "loading" ? " off" : ""); el.append(d);
+    el.append(document.createTextNode(m === "loading" ? "Conectando…" : m === "ai" ? "En línea · responde al instante" : "En línea · respuestas automáticas"));
+  }
+  const setBusy = (v) => { busy = v; sendBtn.disabled = v; input.disabled = v; };
+
+  const greeting = () => N.tono === "usted"
+    ? "Buenos días, le escribe Cita, la asistente de " + N.nombre + ". Puedo informarle precios y horarios, y reservarle un turno. ¿En qué puedo ayudarle?"
+    : N.tono === "emojis"
+      ? "¡Hola! 👋 Soy Cita, la asistente de " + N.nombre + ". Te paso precios, horarios y te reservo un turno ✨ ¿En qué te ayudo?"
+      : "¡Hola! Soy Cita, la asistente de " + N.nombre + ". Te puedo pasar precios, contarte horarios y reservarte un turno. ¿En qué te ayudo?";
+
+  function renderSuggest() {
+    const cheap = N.servicios.slice().sort((a, b) => a.precio - b.precio)[0];
+    const list = [
+      cfg.calendar && "Quiero reservar un turno",
+      cheap && "¿Cuánto sale " + cheap.nombre.toLowerCase() + "?",
+      "¿Qué horarios tienen?",
+      cfg.calendar && "Quiero cancelar mi turno",
+      "Quiero hablar con una persona",
+    ].filter(Boolean);
+    const sg = $("suggest"); sg.textContent = "";
+    for (const q of list) { const b = document.createElement("button"); b.type = "button"; b.textContent = q; b.onclick = () => send(q); sg.append(b); }
+  }
+
+  async function post(url, body) {
+    const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    const d = await r.json().catch(() => null);
+    if (!r.ok) { const e = new Error((d && d.error) || "No se pudo conectar. Probá de nuevo."); e.status = r.status; e.data = d; throw e; }
+    return d;
+  }
+
+  async function send(text) {
+    text = String(text || "").trim(); if (!text || busy) return;
+    addMsg("user", text); input.value = "";
+    if (mode !== "ai") { await basicReply(text); return; }
+    turns.push({ role: "user", content: text });
+    setBusy(true);
+    const bubble = addMsg("bot thinking");
+    try {
+      const d = await post("/api/chat", { messages: turns.slice(-16) });
+      for (const ev of d.events || []) { if (ev.type === "booking") onBooked(ev); if (ev.type === "cancel") { onCancelled(ev.codigo); addEvent("Turno cancelado"); } if (ev.type === "handoff") addEvent("Avisamos al equipo del negocio"); }
+      bubble.classList.remove("thinking"); bubble.textContent = d.reply; msgs.append(bubble); scroll();
+      turns.push({ role: "assistant", content: d.reply });
+    } catch (e) {
+      for (const ev of (e.data && e.data.events) || []) if (ev.type === "booking") onBooked(ev);
+      if (e.status === 503) { bubble.remove(); turns.pop(); setMode("basic"); await basicReply(text); }
+      else { bubble.classList.remove("thinking"); bubble.classList.add("err"); bubble.textContent = e.message; turns.pop(); }
+    } finally { setBusy(false); input.focus(); }
+  }
+
+  // ---------- Modo con botones (sin IA o plan Esencial) ----------
+  const findSvc = (s) => N.servicios.find((x) => s.includes(x.nombre.toLowerCase())) || N.servicios.find((x) => s.includes(x.nombre.toLowerCase().split(/\s+/)[0]) && x.nombre.split(/\s+/)[0].length > 3);
+  const contactLine = () => { const wa = N.whatsapp ? " También podés escribirnos por WhatsApp al " + N.whatsapp + "." : ""; return wa; };
+  async function basicReply(text) {
+    const s = text.toLowerCase();
+    if (pending) return continuePending(text);
+    if (/cancel|reprogram|cambiar (el|mi) turno|no (voy a )?pued/.test(s)) {
+      if (!cfg.calendar) { addMsg("bot", "Para cancelar o cambiar tu turno escribile al negocio." + contactLine()); return; }
+      pending = { step: "codigo" }; addMsg("bot", "Pasame el código de tu reserva (empieza con CB-) y lo cancelo." + (N.cancelacion ? "\n" + N.cancelacion : "")); return;
+    }
+    if (/persona|humano|alguien|reclamo|queja|due[ñn]/.test(s)) { pending = { step: "handoff-nombre", motivo: "El cliente pidió hablar con una persona" }; addMsg("bot", "Claro. ¿Cómo te llamás? Así le aviso al equipo."); return; }
+    if (/se[ñn]a|adelanto|anticipo|dep[oó]sito/.test(s)) { addMsg("bot", N.senaTexto); return; }
+    if (/d[oó]nde|direcci|ubica|llego|queda/.test(s)) { addMsg("bot", N.direccion ? "Estamos en " + N.direccion + "." : "Consultá la dirección por mensaje directo." + contactLine()); return; }
+    if (/horario|abren|cierran|atienden|qu[eé] d[ií]as/.test(s)) { addMsg("bot", "Atendemos " + N.horariosTexto); return; }
+    if (/pag|efectivo|tarjeta|transfer|mercado/.test(s) && N.pagos) { addMsg("bot", "Aceptamos " + N.pagos + "."); return; }
+    const svc = findSvc(s);
+    if (svc && /cu[aá]nto|precio|sale|cuesta|valor/.test(s)) { addMsg("bot", svc.nombre + ": " + money(svc.precio) + " (" + fmtDur(svc.dur) + ")." + (svc.sena ? " Pide seña de " + money(svc.sena) + "." : "")); return; }
+    if (/cu[aá]nto|precio|sale|cuesta|valor|lista/.test(s)) { addMsg("bot", "Estos son los precios:\n" + N.servicios.map((x) => "- " + x.nombre + ": " + money(x.precio)).join("\n")); return; }
+    if (svc) return pickService(svc);
+    if (!cfg.calendar) { addMsg("bot", "Por ahora los turnos se reservan por mensaje." + (contactLine() || " Escribinos por Instagram.")); return; }
+    addMsg("bot", "¿Qué servicio querés reservar?");
+    addChoices(N.servicios.map((x) => ({ label: x.nombre, run: () => { addMsg("user", x.nombre); pickService(x); } })));
+  }
+  async function pickService(svc) {
+    if (!cfg.calendar) { addMsg("bot", svc.nombre + ": " + money(svc.precio) + ". Por ahora los turnos se reservan por mensaje." + contactLine()); return; }
+    setBusy(true); addEvent("Buscando horarios libres…");
+    try {
+      const d = await post("/api/turnos", { action: "disponibilidad", servicio: svc.id });
+      if (!Array.isArray(d.dias)) { addMsg("bot", "No me quedan lugares para " + svc.nombre + " en los próximos días. ¿Querés que le avise al equipo?"); addChoices([{ label: "Sí, que me escriban", run: () => { pending = { step: "handoff-nombre", motivo: "Sin lugar para " + svc.nombre }; addMsg("bot", "¿Cómo te llamás?"); } }]); return; }
+      const opts = [];
+      for (const day of d.dias) { for (const h of day.horarios.slice(0, 3)) opts.push({ day, h }); if (opts.length >= 8) break; }
+      addMsg("bot", "Tengo estos horarios para " + svc.nombre + " (" + money(svc.precio) + "):");
+      addChoices(opts.map(({ day, h }) => ({ label: day.dia + " " + h.hora, run: () => {
+        addMsg("user", day.dia + " " + h.hora);
+        pending = { step: "nombre", svc, fecha: day.fecha, hora: h.hora };
+        addMsg("bot", "¡Genial! ¿A nombre de quién lo reservo?");
+      } })));
+    } catch (e) { addMsg("bot", e.message); }
+    finally { setBusy(false); }
+  }
+  async function continuePending(text) {
+    const p = pending;
+    if (p.step === "nombre") { p.nombre = text.slice(0, 40); p.step = "telefono"; addMsg("bot", "Gracias, " + p.nombre + ". ¿Me pasás tu celular con característica? (por ejemplo 351 1234567)" + (cfg.whatsapp ? " Te mandamos un recordatorio por WhatsApp " + cfg.reminderHours + " h antes." : "")); return; }
+    if (p.step === "telefono") {
+      if (text.replace(/\D/g, "").length < 8) { addMsg("bot", "Ese número no parece completo. Pasame el celular con característica, por ejemplo 351 1234567."); return; }
+      pending = null; setBusy(true);
+      try {
+        const r = await post("/api/turnos", { action: "reservar", servicio: p.svc.id, fecha: p.fecha, hora: p.hora, nombre: p.nombre, telefono: text });
+        onBooked(r);
+        addMsg("bot", "¡Listo! Te reservé " + r.servicio + " el " + r.dia + " a las " + r.hora + " con " + r.profesional + ".\nCódigo de reserva: " + r.codigo + (p.svc.sena ? "\nSeña: " + r.sena + "." : "") + "\n" + r.recordatorio + ".");
+      } catch (e) { addMsg("bot", e.message); if (e.status === 409) pickService(p.svc); }
+      finally { setBusy(false); }
+      return;
+    }
+    if (p.step === "codigo") {
+      pending = null; setBusy(true);
+      try { const r = await post("/api/turnos", { action: "cancelar", codigo: text.trim().toUpperCase().replace(/\s+/g, "") }); onCancelled(text.trim()); addMsg("bot", "Listo, cancelé tu turno de " + r.cancelado + ". ¿Querés reservar otro?"); }
+      catch (e) { addMsg("bot", e.message); }
+      finally { setBusy(false); }
+      return;
+    }
+    if (p.step === "handoff-nombre") { p.cliente = text.slice(0, 40); p.step = "handoff-tel"; addMsg("bot", "Gracias, " + p.cliente + ". ¿A qué celular te escribimos?"); return; }
+    if (p.step === "handoff-tel") {
+      pending = null; setBusy(true);
+      try { const r = await post("/api/turnos", { action: "derivar", motivo: p.motivo, cliente: p.cliente, telefono: text }); addEvent("Avisamos al equipo del negocio"); addMsg("bot", r.mensaje); }
+      catch (e) { addMsg("bot", e.message); }
+      finally { setBusy(false); }
+    }
+  }
+
+  $("compose").addEventListener("submit", (e) => { e.preventDefault(); send(input.value); });
+
+  // ---------- Arranque ----------
+  (async () => {
+    try {
+      const r = await fetch("/api/config", { headers: { Accept: "application/json" } });
+      cfg = await r.json(); if (!r.ok || !cfg || !cfg.negocio) throw new Error("config");
+      N = cfg.negocio;
+    } catch (e) {
+      addMsg("bot err", "No se pudo cargar la página. Revisá tu conexión y recargá."); return;
+    }
+    applyColor(N.color); renderInfo(); renderMine();
+    $("exampleBar").hidden = !cfg.ejemplo;
+    addMsg("bot", greeting());
+    if (!cfg.calendar) addEvent("La reserva online todavía no está activa");
+    renderSuggest();
+    setMode(cfg.ai ? "ai" : "basic");
+  })();
+})();
+</script>
+</body>
+</html>

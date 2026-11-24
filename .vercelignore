@@ -1,0 +1,14 @@
+# Archivos que NO se suben a Vercel
+.env
+.env.*
+!.env.example
+secrets
+data
+public
+node_modules
+.vercel
+Dockerfile
+docker-compose.yml
+.dockerignore
+server.mjs
+instagram

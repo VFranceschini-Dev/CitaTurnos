@@ -1,0 +1,13 @@
+.env
+.env.local
+secrets/*
+# Datos reales de cada negocio (se cargan desde el panel)
+data/*
+!data/LEEME.txt
+!secrets/LEEME.txt
+node_modules/
+.vercel/
+public/
+
+.vercel
+.env*

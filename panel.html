@@ -1,0 +1,810 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<title>Panel del negocio · CitaBot</title>
+<meta name="theme-color" content="#0a0a0f">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0' stop-color='%23a35cf2'/%3E%3Cstop offset='1' stop-color='%234cd97b'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='40' height='40' rx='11' fill='url(%23g)'/%3E%3Cpath d='M11 13.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-6.5L14 30v-4.5a3 3 0 0 1-3-3z' fill='%230a0a0f'/%3E%3Cpath d='M15.8 18.6l2.6 2.6 5.4-5.4' fill='none' stroke='%234cd97b' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Sora:wght@500;600;700&family=Inter:wght@400;500;600&display=swap">
+<style>
+/* Panel privado: barra superior CitaBot, filtros, lista de turnos agrupada por día */
+:root {
+  --bg: #f3f2f7; --surface: #ffffff; --ink: #16141f; --muted: #625e73; --line: #dedbe8;
+  --accent: #7c4ddb; --accent-ink: #ffffff; --accent-soft: #ece5fb;
+  --ok: #1d7a45; --ok-soft: #dcf3e5; --warn: #b4462f; --warn-soft: #fbe4de; --gold: #9a6414; --gold-soft: #fbefd9;
+  --chip: #eeecf4;
+  --vlf-bg: #0a0a0f; --vlf-text: #ecebf2; --vlf-muted: #a19db0; --vlf-grad: linear-gradient(90deg, #a35cf2, #8f7cf0 45%, #4cd97b);
+  --font-display: "Sora", "Segoe UI", system-ui, sans-serif;
+  --font-body: "Inter", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0d0c12; --surface: #16141d; --ink: #ecebf2; --muted: #a19db0; --line: #2a2733;
+  --accent: #b08cf6; --accent-ink: #160f24; --accent-soft: #2a2140;
+  --ok: #5fd38d; --ok-soft: #173426; --warn: #ef8b74; --warn-soft: #3b201a; --gold: #e3b05a; --gold-soft: #3a2d16;
+  --chip: #221f2b; color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0d0c12; --surface: #16141d; --ink: #ecebf2; --muted: #a19db0; --line: #2a2733;
+  --accent: #b08cf6; --accent-ink: #160f24; --accent-soft: #2a2140;
+  --ok: #5fd38d; --ok-soft: #173426; --warn: #ef8b74; --warn-soft: #3b201a; --gold: #e3b05a; --gold-soft: #3a2d16;
+  --chip: #221f2b; color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body); font-size: 14px; line-height: 1.5; }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.gutter { padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.bar { background: var(--vlf-bg); color: var(--vlf-text); position: relative; }
+.bar::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 3px; background: var(--vlf-grad); }
+.bar-inner { max-width: 1100px; margin: 0 auto; padding-block: 12px 15px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px 16px; }
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand svg { display: block; flex: none; }
+.brand b { font-family: var(--font-display); font-size: 20px; letter-spacing: -.03em; }
+.brand b span { background: var(--vlf-grad); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.brand small { color: var(--vlf-muted); border-left: 1px solid #2c2a36; padding-left: 10px; }
+.bar-actions { margin-left: auto; display: flex; gap: 8px; flex-wrap: wrap; }
+.bar a, .bar button { color: var(--vlf-text); background: transparent; border: 1px solid #34313f; border-radius: 999px; padding: 6px 12px; text-decoration: none; font-size: 13px; }
+.bar a:hover, .bar button:hover { border-color: #4cd97b; }
+main { max-width: 1100px; margin: 0 auto; padding-block: 22px 40px; display: flex; flex-direction: column; gap: 16px; }
+h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin: 0; text-wrap: balance; }
+.sub { color: var(--muted); margin: 4px 0 0; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 16px; }
+.login { max-width: 380px; margin: 40px auto; display: flex; flex-direction: column; gap: 12px; }
+.login label { display: flex; flex-direction: column; gap: 6px; font-weight: 600; }
+.login input { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 10px 12px; }
+.primary { background: var(--accent); color: var(--accent-ink); border: 0; border-radius: 10px; padding: 10px 14px; font-weight: 600; }
+.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 7px 12px; }
+.ghost:hover { border-color: var(--accent); }
+.msg { color: var(--warn); min-height: 1.5em; margin: 0; }
+.toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.toolbar .range { font-family: var(--font-display); font-weight: 600; margin: 0 6px; }
+.toolbar .grow { flex: 1; }
+.toolbar select, .toolbar input { border: 1px solid var(--line); background: var(--surface); color: var(--ink); border-radius: 8px; padding: 7px 10px; min-width: 0; }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; }
+.stat { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 14px; }
+.stat b { display: block; font-family: var(--font-display); font-size: 24px; font-variant-numeric: tabular-nums; }
+.stat span { color: var(--muted); font-size: 12px; }
+.day { display: flex; flex-direction: column; gap: 8px; }
+.day h2 { font-family: var(--font-display); font-size: 16px; margin: 6px 0 0; text-transform: capitalize; }
+.day h2 small { color: var(--muted); font-family: var(--font-body); font-weight: 400; font-size: 13px; text-transform: none; }
+.row { display: grid; grid-template-columns: 92px minmax(0, 1fr) auto; gap: 6px 14px; align-items: start; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; }
+.row.cita { border-left: 3px solid var(--accent); }
+.row.libre { opacity: .6; }
+.time { font-family: var(--font-display); font-weight: 600; font-variant-numeric: tabular-nums; }
+.time small { display: block; color: var(--muted); font-family: var(--font-body); font-weight: 400; font-size: 12px; }
+.info { min-width: 0; }
+.info b { display: block; overflow-wrap: anywhere; }
+.meta { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; align-items: center; }
+.pill { font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--chip); color: var(--muted); white-space: nowrap; }
+.pill.cita { background: var(--accent-soft); color: var(--accent); }
+.pill.enviado { background: var(--ok-soft); color: var(--ok); }
+.pill.pendiente { background: var(--gold-soft); color: var(--gold); }
+.pill.fallo, .pill.sin-celular { background: var(--warn-soft); color: var(--warn); }
+.detail { color: var(--muted); font-size: 13px; overflow-wrap: anywhere; }
+.detail a { color: var(--ink); }
+.actions { display: flex; flex-direction: column; gap: 6px; align-items: flex-end; }
+.actions a, .actions button { font-size: 12px; white-space: nowrap; }
+.actions .danger { color: var(--warn); border-color: var(--line); }
+.actions .danger:hover { border-color: var(--warn); }
+.confirm { display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; }
+.empty { text-align: center; color: var(--muted); padding: 30px 10px; }
+.note { color: var(--muted); font-size: 12px; margin: 0; }
+.income { display: flex; flex-direction: column; gap: 10px; }
+.inc-title { font-family: var(--font-display); font-size: 17px; margin: 0; }
+.inc-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 10px; }
+.inc-tile { border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; background: var(--bg); }
+.inc-tile span { display: block; font-size: 12px; color: var(--muted); }
+.inc-tile b { display: block; font-family: var(--font-display); font-size: 20px; font-variant-numeric: tabular-nums; }
+.inc-tile small { color: var(--muted); font-size: 11px; }
+.inc-tile.inc-hero { border-color: var(--accent); background: var(--accent-soft); }
+.inc-cap { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--muted); }
+.bars { display: flex; gap: 8px; height: 130px; border-bottom: 1px solid var(--line); margin-bottom: 22px; }
+.bar-col { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 3px; }
+.bar-val { font-size: 11px; font-weight: 600; height: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.bar-track { flex: 1; width: 100%; display: flex; align-items: flex-end; justify-content: center; }
+.dbar { width: min(26px, 70%); background: #7c4ddb; border-radius: 4px 4px 0 0; }
+.bar-lab { font-size: 11px; color: var(--muted); white-space: nowrap; transform: translateY(18px); margin-top: -14px; }
+.inc-legend { list-style: none; padding: 0; margin: 0; display: flex; flex-direction: column; gap: 6px; }
+.inc-legend li { display: flex; align-items: center; gap: 8px; font-size: 13px; }
+.inc-legend .track { flex: 1; height: 8px; border-radius: 4px; background: var(--chip); overflow: hidden; }
+.inc-legend .track div { height: 100%; background: #7c4ddb; border-radius: 4px; }
+.inc-legend .nm { width: 120px; flex: none; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.inc-legend b { width: 150px; text-align: right; flex: none; font-variant-numeric: tabular-nums; }
+@media (max-width: 640px) { .inc-legend .nm { width: 80px; } .inc-legend b { width: 110px; } }
+.share h2 { font-family: var(--font-display); font-size: 20px; margin: 0; }
+.share h3 { font-family: var(--font-display); font-size: 14px; margin: 14px 0 8px; }
+.share-grid { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: 24px; margin-top: 8px; }
+@media (max-width: 760px) { .share-grid { grid-template-columns: minmax(0, 1fr); } }
+.copy-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.copy-row input { flex: 1; min-width: 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 9px 12px; }
+.qr-box { background: #ffffff; border-radius: 14px; padding: 12px; width: fit-content; margin-bottom: 10px; }
+.qr-box canvas { display: block; width: 200px; height: 200px; image-rendering: pixelated; }
+.options { display: flex; flex-direction: column; gap: 10px; }
+.opt { border: 1px solid var(--line); border-radius: 12px; padding: 12px 14px; background: var(--bg); }
+.opt-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.opt-head b { display: flex; align-items: center; gap: 8px; }
+.opt-head b i { font-style: normal; font-size: 16px; }
+.opt p { margin: 6px 0 0; color: var(--muted); font-size: 13px; }
+.opt pre { margin: 8px 0 0; white-space: pre-wrap; font-family: var(--font-body); font-size: 13px; background: var(--surface); border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; overflow-wrap: anywhere; }
+.opt .copied { color: var(--ok); font-size: 12px; font-weight: 600; }
+.tabs { display: flex; gap: 4px; padding: 4px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface); overflow-x: auto; }
+.tabs button { flex: 1; white-space: nowrap; border: 0; background: transparent; color: var(--muted); border-radius: 9px; padding: 9px 14px; font-weight: 600; }
+.tabs button:hover { color: var(--ink); }
+.tabs button[aria-selected="true"] { background: var(--accent-soft); color: var(--ink); }
+.pane { display: flex; flex-direction: column; gap: 16px; }
+.pane[hidden] { display: none; }
+.row.consulta { opacity: 1; border-left: 3px solid var(--gold); }
+.pill.consulta { background: var(--gold-soft); color: var(--gold); }
+/* Mi negocio */
+.ed h2 { font-family: var(--font-display); font-size: 17px; margin: 0 0 4px; }
+.ed .card > .sub { margin: 0 0 12px; }
+.fgrid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 12px 16px; }
+.f { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
+.f > span { font-size: 12px; font-weight: 600; color: var(--muted); }
+.f.wide { grid-column: 1 / -1; }
+.ed input[type="text"], .ed input[type="number"], .ed input[type="time"], .ed input[type="tel"], .ed select, .ed textarea {
+  border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 8px; padding: 8px 10px; min-width: 0; width: 100%; font: inherit; }
+.ed input[type="color"] { width: 48px; height: 38px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); padding: 2px; }
+.logo-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.logo-prev { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: var(--accent); color: var(--accent-ink); font-family: var(--font-display); font-weight: 700; overflow: hidden; flex: none; }
+.logo-prev img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+.hrs { display: grid; grid-template-columns: 110px auto minmax(0, 1fr) minmax(0, 1fr); gap: 8px 12px; align-items: center; }
+.hrs .dname { font-weight: 600; text-transform: capitalize; }
+.hrs .rng { display: flex; gap: 6px; align-items: center; min-width: 0; color: var(--muted); font-size: 12px; }
+.hrs .rng input { width: auto; flex: 1; }
+.hrs .off { opacity: .35; }
+@media (max-width: 640px) { .hrs { grid-template-columns: 1fr auto; } .hrs .rng { grid-column: 1 / -1; } }
+.tbl-scroll { overflow-x: auto; }
+.etbl { width: 100%; border-collapse: collapse; min-width: 640px; }
+.etbl th { text-align: left; font-size: 12px; color: var(--muted); font-weight: 600; padding: 0 6px 6px; }
+.etbl td { padding: 6px; border-top: 1px solid var(--line); vertical-align: top; }
+.etbl .desc { margin-top: 4px; font-size: 12px; }
+.who { display: flex; gap: 10px; flex-wrap: wrap; padding-top: 6px; }
+.who label { display: flex; align-items: center; gap: 5px; white-space: nowrap; }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.check input { width: 18px; height: 18px; accent-color: var(--accent); }
+.save-bar { position: sticky; bottom: 8px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 12px 16px; border-radius: 14px; border: 1px solid var(--line); background: var(--surface); box-shadow: 0 -8px 24px rgba(0,0,0,.08); }
+.save-bar .grow { flex: 1; min-width: 0; }
+.ok-msg { color: var(--ok); margin: 0; font-weight: 600; }
+.ro textarea { font-family: ui-monospace, Consolas, monospace; font-size: 12px; min-height: 120px; }
+.small-id { font-size: 11px; color: var(--muted); }
+@media (max-width: 640px) {
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .actions { flex-direction: row; flex-wrap: wrap; align-items: center; }
+}
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js" defer></script>
+</head>
+<body>
+<div class="bar gutter">
+  <div class="bar-inner">
+    <div class="brand">
+      <svg viewBox="0 0 40 40" width="32" height="32" aria-hidden="true"><defs><linearGradient id="cbg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a35cf2"/><stop offset="1" stop-color="#4cd97b"/></linearGradient></defs><rect width="40" height="40" rx="11" fill="url(#cbg)"/><path d="M11 13.5a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v9a3 3 0 0 1-3 3h-6.5L14 30v-4.5a3 3 0 0 1-3-3z" fill="#0a0a0f"/><path d="M15.8 18.6l2.6 2.6 5.4-5.4" fill="none" stroke="#4cd97b" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>Cita<span>Bot</span></b>
+      <small>Panel del negocio</small>
+    </div>
+    <div class="bar-actions">
+      <a href="https://calendar.google.com/" target="_blank" rel="noopener">Abrir Google Calendar</a>
+      <a href="/">Ver la página de clientes</a>
+      <button id="logout" type="button" hidden>Salir</button>
+    </div>
+  </div>
+</div>
+
+<main class="gutter">
+  <section id="vLoading"><p class="note">Cargando…</p></section>
+
+  <section id="vOff" hidden class="card">
+    <h1>El panel no está activado</h1>
+    <p class="sub">Para usarlo, cargá una contraseña en <code>PANEL_PASSWORD</code> (archivo <code>.env</code> en Docker o variables de entorno en Vercel) y volvé a iniciar CitaBot.</p>
+  </section>
+
+  <section id="vLogin" hidden>
+    <form class="card login" id="loginForm">
+      <h1>Ingresar al panel</h1>
+      <p class="sub">Solo para el equipo del negocio. Acá se ven los datos de los clientes.</p>
+      <label for="pw">Contraseña<input id="pw" type="password" autocomplete="current-password" required></label>
+      <button class="primary" type="submit" id="loginBtn">Ingresar</button>
+      <p class="msg" id="loginMsg" role="alert"></p>
+    </form>
+  </section>
+
+  <section id="vApp" hidden>
+    <div class="pane">
+      <nav class="tabs" role="tablist" aria-label="Secciones del panel">
+        <button type="button" role="tab" data-tab="agenda" aria-selected="true">Agenda</button>
+        <button type="button" role="tab" data-tab="negocio" aria-selected="false">Mi negocio</button>
+        <button type="button" role="tab" data-tab="compartir" aria-selected="false">Compartir</button>
+      </nav>
+      <div class="pane" data-pane="agenda">
+  <section id="vNoCal" hidden class="card">
+    <h1>Falta conectar Google Calendar</h1>
+    <p class="sub">El panel muestra los turnos del Google Calendar del negocio. Mientras tanto podés cargar los datos del negocio en la pestaña Mi negocio. Para conectarlo, seguí la guía de alta del cliente (docs/ALTA-DE-CLIENTE.md).</p>
+  </section>
+
+  <section id="vMain" hidden>
+    <div style="display:flex;flex-direction:column;gap:16px">
+      <div>
+        <h1>Agenda de <span id="bizName">tu negocio</span></h1>
+        <p class="sub">Todos los turnos de Google Calendar con los datos de cada cliente. Se actualiza sola cada minuto. <span id="lastSync"></span></p>
+      </div>
+      <div class="toolbar">
+        <button class="ghost" id="prev" type="button" aria-label="Semana anterior">←</button>
+        <button class="ghost" id="today" type="button">Esta semana</button>
+        <button class="ghost" id="next" type="button" aria-label="Semana siguiente">→</button>
+        <span class="range" id="range"></span>
+        <span class="grow"></span>
+        <select id="staffFilter" aria-label="Filtrar por profesional"><option value="">Todo el equipo</option></select>
+        <input id="search" type="search" placeholder="Buscar cliente o teléfono" aria-label="Buscar cliente o teléfono">
+        <button class="primary" id="xlsBtn" type="button">Descargar Excel</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><b id="sTotal">0</b><span>turnos en la semana</span></div>
+        <div class="stat"><b id="sCita">0</b><span>reservados por Cita</span></div>
+        <div class="stat"><b id="sSent">0</b><span>recordatorios enviados</span></div>
+        <div class="stat"><b id="sPend">0</b><span>recordatorios pendientes</span></div>
+        <div class="stat"><b id="sNoPhone">0</b><span>turnos sin celular</span></div>
+        <div class="stat"><b id="sAsk">0</b><span>consultas para responder</span></div>
+      </div>
+      <div class="card income">
+        <h2 class="inc-title">Ingresos de la semana</h2>
+        <div class="inc-tiles">
+          <div class="inc-tile inc-hero"><span>Facturación</span><b id="iTotal">$ 0</b><small id="iCount"></small></div>
+          <div class="inc-tile"><span>Ya realizados</span><b id="iDone">$ 0</b></div>
+          <div class="inc-tile"><span>Por cobrar</span><b id="iNext">$ 0</b></div>
+          <div class="inc-tile"><span>Ticket promedio</span><b id="iAvg">$ 0</b><small id="iSena"></small></div>
+        </div>
+        <p class="inc-cap">Facturación por día</p>
+        <div class="bars" id="iBars" role="img"></div>
+        <p class="inc-cap">Por profesional</p>
+        <ul class="inc-legend" id="iStaff"></ul>
+        <p class="note" id="iNote"></p>
+      </div>
+      <p class="msg" id="mainMsg" role="alert"></p>
+      <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
+      <p class="note">Los turnos cargados a mano se editan y cancelan desde Google Calendar. Para que Cita sepa de quién es cada turno, poné el profesional entre corchetes en el título, por ejemplo "Color Ana [Caro]", y para el recordatorio agregá "Tel: 351 1234567" en la descripción. Las consultas que Cita deriva aparecen en tu calendario como eventos "disponibles" que no ocupan horario: borralas cuando las respondas.</p>
+    </div>
+  </section>
+      </div>
+      <div class="pane ed" data-pane="negocio" hidden>
+        <div class="pane" id="edBody"></div>
+      </div>
+      <div class="pane" data-pane="compartir" hidden>
+  <section id="vShare" class="card share" aria-labelledby="shareTitle">
+    <div class="share-head">
+      <div>
+        <h2 id="shareTitle">Compartí tu página de turnos</h2>
+        <p class="sub">Elegí cómo llegar a tus clientes. Copiá el texto que quieras y pegalo en tu Instagram, WhatsApp o Google.</p>
+      </div>
+    </div>
+    <div class="share-grid">
+      <div class="share-block">
+        <h3>Tu link</h3>
+        <div class="copy-row">
+          <input id="shareUrl" type="text" readonly aria-label="Link de tu página de turnos">
+          <button class="primary" type="button" data-copy="shareUrl">Copiar</button>
+        </div>
+        <h3>Código QR</h3>
+        <p class="note">Imprimilo para el mostrador, el espejo o las tarjetas. El cliente lo escanea y reserva.</p>
+        <div class="qr-box"><canvas id="qr" width="240" height="240" aria-label="Código QR de tu página de turnos"></canvas></div>
+        <div class="copy-row"><button class="ghost" type="button" id="qrDownload">Descargar QR (PNG)</button></div>
+        <p class="msg" id="qrMsg"></p>
+      </div>
+      <div class="share-block">
+        <h3>Opciones para compartir</h3>
+        <div class="options" id="shareOptions"></div>
+      </div>
+    </div>
+  </section>
+      </div>
+    </div>
+  </section>
+</main>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const DIAS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+  const hm = (m) => String(Math.floor(m / 60)).padStart(2, "0") + ":" + String(m % 60).padStart(2, "0");
+  const addDays = (day, n) => { const [y, m, d] = day.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
+  const dow = (day) => { const [y, m, d] = day.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
+  const label = (day) => { const [, m, d] = day.split("-").map(Number); return DIAS[dow(day)] + " " + d + "/" + m; };
+  const REMINDER = { enviado: "Recordatorio enviado", pendiente: "Recordatorio pendiente", fallo: "Recordatorio falló", "sin-celular": "Sin celular", desactivado: "Sin recordatorios" };
+
+  // Datos del negocio (Mi negocio): nombres del equipo y precios para los turnos cargados a mano.
+  let staffNames = {}, bizName = "", svcPrices = [], CFG = null;
+  function useConfig(c) {
+    CFG = c; const n = c.negocio;
+    bizName = n.nombre; $("bizName").textContent = bizName;
+    staffNames = {}; for (const p of n.staff) { staffNames[p.id] = p.nombre; staffNames[p.nombre.toLowerCase()] = p.nombre; }
+    svcPrices = n.servicios.map((x) => ({ n: x.nombre.trim().toLowerCase(), p: Number(x.precio) }));
+  }
+  const staffLabel = (tag) => {
+    if (!tag) return "Todo el equipo";
+    const t = String(tag);
+    return staffNames[t.toLowerCase()] || t.charAt(0).toUpperCase() + t.slice(1);
+  };
+
+  let weekStart = null, rows = [], timer = null;
+  const show = (id) => { for (const v of ["vLoading", "vOff", "vLogin", "vApp"]) $(v).hidden = v !== id; };
+  function showTab(name) {
+    document.querySelectorAll(".tabs [data-tab]").forEach((b) => b.setAttribute("aria-selected", String(b.dataset.tab === name)));
+    document.querySelectorAll("[data-pane]").forEach((p) => { p.hidden = p.dataset.pane !== name; });
+    try { sessionStorage.setItem("citabot-panel-tab", name); } catch (e) {}
+  }
+  document.querySelectorAll(".tabs [data-tab]").forEach((b) => { b.onclick = () => showTab(b.dataset.tab); });
+
+  async function api(method, body, query) {
+    const r = await fetch("/api/panel" + (query || ""), {
+      method, credentials: "same-origin",
+      headers: body ? { "Content-Type": "application/json" } : { Accept: "application/json" },
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const d = await r.json().catch(() => null);
+    return { ok: r.ok, status: r.status, data: d };
+  }
+
+  function mondayOf(day) { const w = dow(day); return addDays(day, w === 0 ? -6 : 1 - w); }
+
+  async function init() {
+    const { data } = await api("GET");
+    if (!data) { show("vOff"); return; }
+    if (!data.enabled) { show("vOff"); return; }
+    if (!data.loggedIn) { show("vLogin"); $("pw").focus(); return; }
+    $("logout").hidden = false;
+    const cr = await fetch("/api/config", { headers: { Accept: "application/json" } });
+    useConfig(await cr.json());
+    show("vApp");
+    let tab = null; try { tab = sessionStorage.getItem("citabot-panel-tab"); } catch (e) {}
+    showTab(tab || (CFG.ejemplo ? "negocio" : "agenda"));
+    renderShare(); renderEditor();
+    $("vNoCal").hidden = Boolean(data.calendar); $("vMain").hidden = !data.calendar;
+    if (!data.calendar) return;
+    weekStart = weekStart || mondayOf(data.today);
+    await load();
+    clearInterval(timer); timer = setInterval(() => { if (!document.hidden) load(true); }, 60000);
+  }
+
+  async function load(quiet) {
+    const from = weekStart, to = addDays(weekStart, 6);
+    $("range").textContent = label(from) + " al " + label(to);
+    if (!quiet) $("list").textContent = "";
+    const { ok, status, data } = await api("GET", null, "?from=" + from + "&to=" + to);
+    if (status === 401) { show("vLogin"); $("logout").hidden = true; return; }
+    if (!ok) { $("mainMsg").textContent = (data && data.error) || "No se pudo leer la agenda."; return; }
+    $("mainMsg").textContent = "";
+    rows = data.rows || [];
+    const d = new Date(); $("lastSync").textContent = "Última actualización: " + hm(d.getHours() * 60 + d.getMinutes()) + ".";
+    fillStaff(); render();
+  }
+
+  function fillStaff() {
+    const sel = $("staffFilter"), cur = sel.value;
+    const tags = [...new Set(rows.map((r) => r.staff).filter(Boolean).map((t) => String(t).toLowerCase()))].sort();
+    sel.textContent = "";
+    const all = document.createElement("option"); all.value = ""; all.textContent = "Todo el equipo"; sel.append(all);
+    for (const t of tags) { const o = document.createElement("option"); o.value = t; o.textContent = staffLabel(t); sel.append(o); }
+    sel.value = tags.includes(cur) ? cur : "";
+  }
+
+  function render() {
+    const staff = $("staffFilter").value, q = $("search").value.trim().toLowerCase();
+    const visible = rows.filter((r) => (!staff || !r.staff || String(r.staff).toLowerCase() === staff)
+      && (!q || (r.cliente + " " + r.telefono + " " + r.title).toLowerCase().includes(q)));
+    const busy = visible.filter((r) => !r.libre);
+    $("sTotal").textContent = busy.length;
+    $("sCita").textContent = busy.filter((r) => r.origen === "cita").length;
+    $("sSent").textContent = busy.filter((r) => r.reminder === "enviado").length;
+    $("sPend").textContent = busy.filter((r) => r.reminder === "pendiente").length;
+    $("sNoPhone").textContent = busy.filter((r) => r.reminder === "sin-celular").length;
+    $("sAsk").textContent = visible.filter((r) => r.origen === "consulta").length;
+    renderIncome(busy);
+
+    const list = $("list"); list.textContent = "";
+    if (!visible.length) { const p = document.createElement("p"); p.className = "card empty"; p.textContent = q || staff ? "No hay turnos que coincidan con el filtro." : "No hay turnos esta semana."; list.append(p); return; }
+    const byDay = new Map();
+    for (const r of visible) { if (!byDay.has(r.day)) byDay.set(r.day, []); byDay.get(r.day).push(r); }
+    for (const [day, items] of byDay) {
+      const sec = document.createElement("section"); sec.className = "day";
+      const h = document.createElement("h2"); h.textContent = label(day) + " ";
+      const sm = document.createElement("small"); sm.textContent = "· " + items.filter((r) => !r.libre).length + " turnos"; h.append(sm); sec.append(h);
+      for (const r of items) sec.append(rowEl(r));
+      list.append(sec);
+    }
+  }
+
+  function rowEl(r) {
+    const el = document.createElement("article"); el.className = "row" + (r.origen === "cita" ? " cita" : "") + (r.origen === "consulta" ? " consulta" : r.libre ? " libre" : "");
+    const t = document.createElement("div"); t.className = "time";
+    t.textContent = r.allDay ? "Todo el día" : hm(r.start);
+    if (!r.allDay) { const s = document.createElement("small"); s.textContent = "hasta " + (r.end >= 1440 ? "24:00" : hm(r.end)); t.append(s); }
+
+    const info = document.createElement("div"); info.className = "info";
+    const title = document.createElement("b"); title.textContent = r.origen === "consulta" ? "Consulta de " + (r.cliente || "un cliente") + ": " + r.motivo : r.cliente ? r.cliente + (r.servicio ? " · " + r.servicio : "") : r.title; info.append(title);
+    const det = document.createElement("div"); det.className = "detail";
+    if (r.telefono) {
+      det.append(document.createTextNode("Tel. "));
+      if (/^\d{8,15}$/.test(r.telefono)) {
+        const a = document.createElement("a"); a.href = "https://wa.me/" + r.telefono; a.target = "_blank"; a.rel = "noopener";
+        a.textContent = "+" + r.telefono; a.title = "Escribirle por WhatsApp"; det.append(a);
+      } else det.append(document.createTextNode(r.telefono));
+    } else det.append(document.createTextNode("Sin celular"));
+    if (r.code) det.append(document.createTextNode(" · Código " + r.code));
+    if (r.origen !== "consulta" && r.cliente && r.title && !r.title.startsWith(r.servicio || "\u0000")) det.append(document.createTextNode(" · " + r.title));
+    info.append(det);
+    const meta = document.createElement("div"); meta.className = "meta";
+    const pill = (cls, text, tip) => { const s = document.createElement("span"); s.className = "pill " + cls; s.textContent = text; if (tip) s.title = tip; meta.append(s); };
+    pill("", staffLabel(r.staff));
+    if (r.origen === "consulta") pill("consulta", "Para responder");
+    else {
+      pill(r.origen === "cita" ? "cita" : "", r.origen === "cita" ? "Reservado por Cita" : "Cargado a mano");
+      if (r.libre) pill("", "Marcado como disponible");
+      else pill(r.reminder, REMINDER[r.reminder] || r.reminder, r.reminder === "fallo" ? r.reminderError : r.reminderAt ? "Enviado: " + new Date(r.reminderAt).toLocaleString("es-AR") : "");
+    }
+    info.append(meta);
+
+    const act = document.createElement("div"); act.className = "actions";
+    if (r.link) { const a = document.createElement("a"); a.className = "ghost"; a.href = r.link; a.target = "_blank"; a.rel = "noopener"; a.textContent = "Ver en Google"; act.append(a); }
+    if (r.origen === "cita") {
+      const b = document.createElement("button"); b.type = "button"; b.className = "ghost danger"; b.textContent = "Cancelar turno";
+      b.onclick = () => {
+        const box = document.createElement("div"); box.className = "confirm";
+        const yes = document.createElement("button"); yes.type = "button"; yes.className = "ghost danger"; yes.textContent = "Sí, cancelar";
+        const no = document.createElement("button"); no.type = "button"; no.className = "ghost"; no.textContent = "No";
+        no.onclick = () => box.replaceWith(b);
+        yes.onclick = async () => {
+          yes.disabled = no.disabled = true; yes.textContent = "Cancelando…";
+          const { ok, data } = await api("POST", { action: "cancel", eventId: r.id, staff: r.calendarStaff || r.staff || "" });
+          if (!ok) { $("mainMsg").textContent = (data && data.error) || "No se pudo cancelar."; box.replaceWith(b); return; }
+          await load(true);
+        };
+        box.append(yes, no); b.replaceWith(box); no.focus();
+      };
+      act.append(b);
+    }
+    el.append(t, info, act);
+    return el;
+  }
+
+  $("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    $("loginBtn").disabled = true; $("loginMsg").textContent = "";
+    const { ok, data } = await api("POST", { action: "login", password: $("pw").value });
+    $("loginBtn").disabled = false;
+    if (!ok) { $("loginMsg").textContent = (data && data.error) || "No se pudo ingresar."; return; }
+    $("pw").value = "";
+    init();
+  });
+  $("logout").onclick = async () => { await api("POST", { action: "logout" }); clearInterval(timer); $("logout").hidden = true; show("vLogin"); };
+
+  // ---------- Compartir: link, QR y textos listos para copiar ----------
+  async function copyText(text, btn) {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {
+      const ta = document.createElement("textarea"); ta.value = text; ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.append(ta); ta.select();
+      try { ok = document.execCommand("copy"); } catch (e2) {} ta.remove();
+    }
+    if (btn) { const old = btn.textContent; btn.textContent = ok ? "¡Copiado!" : "Copialo a mano"; setTimeout(() => { btn.textContent = old; }, 1800); }
+  }
+  function drawQr(text) {
+    const cv = $("qr"), ctx = cv.getContext("2d");
+    if (typeof window.qrcode !== "function") { $("qrMsg").textContent = "No se pudo cargar el generador de QR. Revisá la conexión a internet y recargá."; return false; }
+    const qr = window.qrcode(0, "M"); qr.addData(text); qr.make();
+    const n = qr.getModuleCount(), margin = 2, size = 960, cell = Math.floor(size / (n + margin * 2)), dim = cell * (n + margin * 2);
+    cv.width = dim; cv.height = dim;
+    ctx.fillStyle = "#ffffff"; ctx.fillRect(0, 0, dim, dim);
+    ctx.fillStyle = "#0a0a0f";
+    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (qr.isDark(r, c)) ctx.fillRect((c + margin) * cell, (r + margin) * cell, cell, cell);
+    $("qrMsg").textContent = "";
+    return true;
+  }
+  function renderShare() {
+    const url = location.origin + "/";
+    const name = bizName || "tu negocio";
+    $("shareUrl").value = url;
+    drawQr(url);
+    const OPTIONS = [
+      { icon: "🔗", title: "Link en la biografía de Instagram", how: "Instagram → Editar perfil → Enlaces → Agregar enlace externo. Pegá tu link y usá este texto en la bio:",
+        text: "📅 Reservá tu turno 24/7 con nuestra asistente 👇" },
+      { icon: "💬", title: "Respuesta automática en mensajes directos", how: "Meta Business Suite → Bandeja de entrada → Automatizaciones → Respuesta instantánea (Instagram). Pegá este mensaje:",
+        text: "¡Hola! 👋 Gracias por escribir a " + name + ". Podés reservar tu turno al instante, a cualquier hora, con Cita, nuestra asistente: " + url + "\nSi preferís, dejanos tu consulta y te respondemos a la brevedad." },
+      { icon: "📲", title: "Historia con sticker de enlace", how: "Subí una historia → Stickers → Enlace → pegá tu link. Después guardala en una destacada llamada \"Turnos\". Texto sugerido:",
+        text: "¡Ya podés reservar tu turno solo, cuando quieras! ✨ Tocá el enlace 👆" },
+      { icon: "🟢", title: "Mensaje de bienvenida de WhatsApp Business", how: "WhatsApp Business → Herramientas para la empresa → Mensaje de bienvenida. Pegá este texto:",
+        text: "¡Hola! Gracias por comunicarte con " + name + ". Reservá tu turno directo acá, en un minuto: " + url },
+      { icon: "📍", title: "Link de reservas en Google Maps", how: "Perfil de empresa de Google → Editar perfil → Reservas → Agregar link de reserva. Pegá tu link:",
+        text: url },
+      { icon: "📌", title: "Publicación fijada en tu perfil", how: "Publicá un posteo o reel contando la novedad y fijalo arriba de todo (… → Fijar en tu perfil). Texto sugerido:",
+        text: "¡Novedad! 🎉 Ahora podés reservar tu turno en " + name + " cuando quieras, las 24 horas, sin esperar respuesta. Te atiende Cita, nuestra asistente. Link en la bio 👆" },
+    ];
+    const box = $("shareOptions"); box.textContent = "";
+    for (const o of OPTIONS) {
+      const el = document.createElement("div"); el.className = "opt";
+      const head = document.createElement("div"); head.className = "opt-head";
+      const b = document.createElement("b"); const ic = document.createElement("i"); ic.textContent = o.icon; ic.setAttribute("aria-hidden", "true"); b.append(ic, document.createTextNode(o.title));
+      const btn = document.createElement("button"); btn.type = "button"; btn.className = "ghost"; btn.textContent = "Copiar texto"; btn.onclick = () => copyText(o.text, btn);
+      head.append(b, btn);
+      const p = document.createElement("p"); p.textContent = o.how;
+      const pre = document.createElement("pre"); pre.textContent = o.text;
+      el.append(head, p, pre); box.append(el);
+    }
+  }
+  document.querySelectorAll("[data-copy]").forEach((btn) => { btn.onclick = () => copyText($(btn.dataset.copy).value, btn); });
+  $("qrDownload").onclick = () => {
+    if (!drawQr($("shareUrl").value)) return;
+    const a = document.createElement("a"); a.href = $("qr").toDataURL("image/png");
+    a.download = "qr-turnos-" + (bizName || "negocio").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") + ".png";
+    document.body.append(a); a.click(); a.remove();
+  };
+  $("prev").onclick = () => { weekStart = addDays(weekStart, -7); load(); };
+  $("next").onclick = () => { weekStart = addDays(weekStart, 7); load(); };
+  $("today").onclick = async () => { weekStart = null; const { data } = await api("GET"); weekStart = mondayOf(data.today); load(); };
+  $("staffFilter").onchange = render;
+  $("search").oninput = render;
+  // ---------- Ingresos y Excel ----------
+  const money = (n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", maximumFractionDigits: 0 }).format(n || 0);
+  const money2 = (n) => new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS", minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(n || 0);
+  function priceOf(r) {
+    if (r.precio != null) return r.precio;
+    const t = ((r.servicio || "") + " " + r.title).toLowerCase();
+    const m = svcPrices.filter((s) => t.includes(s.n)).sort((a, b) => b.n.length - a.n.length)[0];
+    return m ? m.p : null;
+  }
+  function nowKey() { const d = new Date(); const day = d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); return day + " " + hm(d.getHours() * 60 + d.getMinutes()); }
+  function renderIncome(list) {
+    const money = money2; // en el control de ingresos: siempre 2 decimales
+    const nk = nowKey();
+    const rowsP = list.map((r) => ({ r, p: priceOf(r), past: r.day + " " + hm(r.start) < nk }));
+    const priced = rowsP.filter((x) => x.p != null);
+    const sum = (a) => a.reduce((t, x) => t + x.p, 0);
+    const total = sum(priced), done = sum(priced.filter((x) => x.past));
+    $("iTotal").textContent = money(total); $("iDone").textContent = money(done); $("iNext").textContent = money(total - done);
+    $("iAvg").textContent = money(priced.length ? Math.round(total / priced.length) : 0);
+    $("iCount").textContent = list.length + " turnos" + (list.length > priced.length ? " · " + (list.length - priced.length) + " sin precio" : "");
+    $("iSena").textContent = "señas: " + money(list.reduce((t, r) => t + (r.sena || 0), 0));
+    const days = []; for (let i = 0; i < 7; i++) days.push(addDays(weekStart, i));
+    const byDay = days.map((d) => ({ d, v: sum(priced.filter((x) => x.r.day === d)) }));
+    const max = Math.max(1, ...byDay.map((x) => x.v)); const top = byDay.reduce((a, x) => (x.v > a.v ? x : a), byDay[0]);
+    const bars = $("iBars"); bars.textContent = "";
+    bars.setAttribute("aria-label", "Facturación por día: " + byDay.map((x) => label(x.d) + " " + money(x.v)).join(", "));
+    for (const x of byDay) {
+      const col = document.createElement("div"); col.className = "bar-col"; col.title = label(x.d) + ": " + money(x.v);
+      const v = document.createElement("span"); v.className = "bar-val"; v.textContent = x === top && x.v ? money(x.v) : "";
+      const tr = document.createElement("div"); tr.className = "bar-track"; const b = document.createElement("div"); b.className = "dbar"; b.style.height = (x.v ? Math.max(3, (x.v / max) * 100) : 0) + "%"; tr.append(b);
+      const l = document.createElement("span"); l.className = "bar-lab"; l.textContent = DIAS[dow(x.d)].slice(0, 3) + " " + Number(x.d.slice(8));
+      col.append(v, tr, l); bars.append(col);
+    }
+    const per = new Map();
+    for (const x of priced) { const k = x.r.staff ? String(x.r.staff).toLowerCase() : ""; per.set(k, (per.get(k) || 0) + x.p); }
+    const tot = Math.max(1, total); const ul = $("iStaff"); ul.textContent = "";
+    for (const [k, v] of [...per.entries()].sort((a, b) => b[1] - a[1])) {
+      const li = document.createElement("li"); const nm = document.createElement("span"); nm.className = "nm"; nm.textContent = staffLabel(k || null);
+      const track = document.createElement("div"); track.className = "track"; const fl = document.createElement("div"); fl.style.width = (v / tot) * 100 + "%"; track.append(fl);
+      const vb = document.createElement("b"); vb.textContent = money(v) + " · " + Math.round((v / tot) * 100) + "%";
+      li.append(nm, track, vb); ul.append(li);
+    }
+    if (!per.size) { const li = document.createElement("li"); li.textContent = "Todavía no hay turnos con precio esta semana."; ul.append(li); }
+    $("iNote").textContent = "Facturación estimada según el precio de cada turno. Los turnos de Cita guardan su precio; los cargados a mano toman el precio del tratamiento si el título lo nombra (por ejemplo \"Corte dama · Ana [Caro]\").";
+  }
+  function downloadExcel() {
+    const nk = nowKey();
+    const f = (d) => d.slice(8, 10) + "/" + d.slice(5, 7) + "/" + d.slice(0, 4);
+    const detalle = rows.filter((r) => !r.libre).map((r) => { const p = priceOf(r); return {
+      Fecha: f(r.day), "Día": DIAS[dow(r.day)], Hora: r.allDay ? "Todo el día" : hm(r.start), Hasta: r.allDay ? "" : (r.end >= 1440 ? "24:00" : hm(r.end)),
+      Profesional: staffLabel(r.staff), Cliente: r.cliente || r.title, "Teléfono": r.telefono ? (/^\d+$/.test(r.telefono) ? "+" + r.telefono : r.telefono) : "",
+      Tratamiento: r.servicio || "", Precio: p == null ? "" : p, "Seña": r.sena || "", Estado: r.day + " " + hm(r.start) < nk ? "Realizado" : "Agendado",
+      Origen: r.origen === "cita" ? "Cita" : "Cargado a mano", "Código": r.code, Recordatorio: REMINDER[r.reminder] || r.reminder }; });
+    const name = "turnos-" + ((bizName || "negocio").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "negocio") + "-" + weekStart + ".xlsx";
+    if (!window.XLSX) { $("mainMsg").textContent = "No se pudo cargar el generador de Excel. Revisá la conexión a internet y probá de nuevo."; return; }
+    const wb = XLSX.utils.book_new(); const ws = XLSX.utils.json_to_sheet(detalle.length ? detalle : [{ Fecha: "Sin turnos esta semana" }]);
+    ws["!cols"] = [10, 10, 9, 7, 14, 22, 16, 22, 10, 9, 10, 14, 11, 20].map((w) => ({ wch: w }));
+    XLSX.utils.book_append_sheet(wb, ws, "Turnos");
+    const priced = detalle.filter((d) => d.Precio !== "");
+    const res = [{ Concepto: "Turnos", Valor: detalle.length }, { Concepto: "Facturación estimada", Valor: priced.reduce((t, d) => t + d.Precio, 0) },
+      { Concepto: "Ya realizados", Valor: priced.filter((d) => d.Estado === "Realizado").reduce((t, d) => t + d.Precio, 0) },
+      { Concepto: "Por cobrar", Valor: priced.filter((d) => d.Estado === "Agendado").reduce((t, d) => t + d.Precio, 0) },
+      { Concepto: "Turnos sin precio", Valor: detalle.length - priced.length }];
+    const ws2 = XLSX.utils.json_to_sheet(res); ws2["!cols"] = [{ wch: 24 }, { wch: 14 }];
+    XLSX.utils.book_append_sheet(wb, ws2, "Resumen");
+    XLSX.writeFile(wb, name);
+  }
+  $("xlsBtn").onclick = downloadExcel;
+  // ---------- Mi negocio: datos que usa Cita y la página de turnos ----------
+  const EDIAS = [["lunes", "lunes"], ["martes", "martes"], ["miercoles", "miércoles"], ["jueves", "jueves"], ["viernes", "viernes"], ["sabado", "sábado"], ["domingo", "domingo"]];
+  const DURS = [15, 30, 45, 60, 75, 90, 120, 150, 180, 210, 240, 300, 360, 420, 480];
+  const fmtDur = (m) => (m < 60 ? m + " min" : Math.floor(m / 60) + " h" + (m % 60 ? " " + (m % 60) : ""));
+  const slug = (t) => String(t || "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 30);
+  let ed = null;
+  const el = (tag, props, ...kids) => { const e = document.createElement(tag); if (props) for (const [k, v] of Object.entries(props)) { if (k === "class") e.className = v; else if (k in e) e[k] = v; else e.setAttribute(k, v); } for (const k of kids) if (k != null) e.append(k); return e; };
+  const field = (label, input, wide) => el("label", { class: "f" + (wide ? " wide" : "") }, el("span", null, label), input);
+  const text = (key, max, ph) => { const i = el("input", { type: "text", maxLength: max, value: ed[key] || "", placeholder: ph || "" }); i.oninput = () => { ed[key] = i.value; }; return i; };
+
+  function renderEditor() {
+    const box = $("edBody"); box.textContent = "";
+    ed = JSON.parse(JSON.stringify(CFG.negocio));
+    for (const k of ["horariosTexto", "senaTexto"]) delete ed[k];
+    ed.servicios = ed.servicios.map(({ sena, ...rest }) => rest);
+    const plan = CFG.plan;
+
+    // Datos generales
+    const tono = el("select", null, el("option", { value: "vos", textContent: "Cercano, de vos" }), el("option", { value: "emojis", textContent: "Cercano, con emojis" }), el("option", { value: "usted", textContent: "Formal, de usted" }));
+    tono.value = ed.tono; tono.onchange = () => { ed.tono = tono.value; };
+    const color = el("input", { type: "color", value: ed.color }); color.oninput = () => { ed.color = color.value; };
+    const prev = el("div", { class: "logo-prev" });
+    const drawLogo = () => { prev.textContent = ""; if (ed.logo) prev.append(el("img", { src: ed.logo, alt: "" })); else prev.textContent = (ed.nombre || "?").slice(0, 2).toUpperCase(); };
+    const file = el("input", { type: "file", accept: "image/png,image/jpeg,image/webp", hidden: true });
+    const logoMsg = el("span", { class: "note" });
+    file.onchange = async () => {
+      const f = file.files[0]; file.value = ""; if (!f) return;
+      if (f.size > 8e6) { logoMsg.textContent = "Ese archivo pesa más de 8 MB."; return; }
+      try { ed.logo = await shrink(f); drawLogo(); logoMsg.textContent = "Logo listo. Acordate de guardar."; } catch (e) { logoMsg.textContent = "No pude leer esa imagen. Probá con un PNG o JPG."; }
+    };
+    drawLogo();
+    box.append(el("section", { class: "card" },
+      el("h2", null, "Datos del negocio"), el("p", { class: "sub" }, "Esto es lo que ven tus clientes en la página de turnos y lo que Cita usa para responder."),
+      el("div", { class: "fgrid" },
+        field("Nombre del negocio", text("nombre", 60)),
+        field("Frase corta (opcional)", text("descripcion", 200, "Por ejemplo: Cortes, color y tratamientos")),
+        field("Dirección", text("direccion", 160, "Calle 123, Ciudad")),
+        field("Instagram (sin @)", text("instagram", 40, "tunegocio")),
+        field("WhatsApp del negocio", text("whatsapp", 30, "362 4123456")),
+        field("Medios de pago", text("pagos", 160, "efectivo, transferencia y Mercado Pago")),
+        field("Política de cancelación", text("cancelacion", 300), true),
+        field("Servicios que NO hacen (para que Cita no los ofrezca)", text("noOfrece", 200, "alisados, uñas, depilación"), true),
+        field("Tono de Cita", tono),
+        field("Color de la página", color),
+        el("div", { class: "f" }, el("span", null, "Logo"), el("div", { class: "logo-row" }, prev,
+          el("button", { type: "button", class: "ghost", textContent: "Subir logo", onclick: () => file.click() }),
+          el("button", { type: "button", class: "ghost", textContent: "Quitar", onclick: () => { ed.logo = ""; drawLogo(); } }), file), logoMsg))));
+
+    // Horarios
+    const hrs = el("div", { class: "hrs" });
+    for (const [key, label] of EDIAS) {
+      const ranges = ed.horarios[key] = ed.horarios[key] || [];
+      const open = el("input", { type: "checkbox", checked: ranges.length > 0 });
+      const mk = (i) => {
+        const a = el("input", { type: "time", step: 900, value: (ranges[i] || [])[0] || "" }), b = el("input", { type: "time", step: 900, value: (ranges[i] || [])[1] || "" });
+        const sync = () => { const r = []; for (const [x, y] of pairs) if (x.value && y.value) r.push([x.value, y.value]); ed.horarios[key] = open.checked ? r : []; };
+        a.oninput = b.oninput = () => sync(); return [a, b, sync];
+      };
+      const pairs = [], r1 = mk(0), r2 = mk(1); pairs.push([r1[0], r1[1]], [r2[0], r2[1]]);
+      const w1 = el("div", { class: "rng" }, r1[0], "a", r1[1]), w2 = el("div", { class: "rng" }, r2[0], "a", r2[1], el("span", { textContent: "(cortado)" }));
+      const paint = () => { w1.classList.toggle("off", !open.checked); w2.classList.toggle("off", !open.checked); [r1[0], r1[1], r2[0], r2[1]].forEach((x) => (x.disabled = !open.checked)); };
+      open.onchange = () => { if (open.checked && !r1[0].value) { r1[0].value = "09:00"; r1[1].value = "18:00"; } r1[2](); paint(); };
+      paint();
+      hrs.append(el("span", { class: "dname" }, label), el("label", { class: "check" }, open, "Abierto"), w1, w2);
+    }
+    const sel = (val, opts, on) => { const s = el("select"); for (const [v, t] of opts) s.append(el("option", { value: String(v), textContent: t })); s.value = String(val); s.onchange = () => on(Number(s.value)); return s; };
+    box.append(el("section", { class: "card" },
+      el("h2", null, "Horarios de atención"), el("p", { class: "sub" }, "Si cortás al mediodía, cargá el segundo horario (por ejemplo 9 a 13 y 16 a 20)."), hrs,
+      el("div", { class: "fgrid", style: "margin-top:14px" },
+        field("Turnos cada", sel(ed.intervalo, [[15, "15 minutos"], [30, "30 minutos"], [60, "1 hora"]], (v) => { ed.intervalo = v; })),
+        field("Se puede reservar hasta", sel(ed.diasAgenda, [[7, "1 semana adelante"], [14, "2 semanas adelante"], [21, "3 semanas adelante"], [30, "1 mes adelante"], [60, "2 meses adelante"]], (v) => { ed.diasAgenda = v; })),
+        field("Anticipación mínima", sel(ed.anticipacion, [[0, "Sin mínimo"], [30, "30 minutos"], [60, "1 hora"], [120, "2 horas"], [240, "4 horas"], [1440, "1 día"]], (v) => { ed.anticipacion = v; })))));
+
+    // Equipo
+    const staffBox = el("div", { class: "pane" });
+    const staffMsg = el("p", { class: "note" });
+    const drawStaff = () => {
+      staffBox.textContent = "";
+      for (const p of ed.staff) {
+        const n = el("input", { type: "text", maxLength: 30, value: p.nombre, placeholder: "Nombre" });
+        n.oninput = () => {
+          p.nombre = n.value;
+          if (p._new) { const old = p.id; let id = slug(n.value) || old; while (ed.staff.some((x) => x !== p && x.id === id)) id += "-2"; p.id = id; for (const s of ed.servicios) s.staff = s.staff.map((x) => (x === old ? id : x)); idTxt.textContent = "etiqueta en el calendario: [" + (n.value || "…") + "]"; }
+        };
+        const r = el("input", { type: "text", maxLength: 60, value: p.rol || "", placeholder: "Qué hace (opcional)" }); r.oninput = () => { p.rol = r.value; };
+        const idTxt = el("span", { class: "small-id", textContent: "etiqueta en el calendario: [" + p.nombre + "] · id " + p.id });
+        const del = el("button", { type: "button", class: "ghost", textContent: "Quitar", onclick: () => {
+          if (ed.staff.length === 1) { staffMsg.textContent = "Tiene que quedar al menos una persona."; return; }
+          if (!confirm("¿Quitar a " + (p.nombre || "esta persona") + " del equipo? Sus servicios pasan al resto del equipo.")) return;
+          ed.staff = ed.staff.filter((x) => x !== p);
+          for (const s of ed.servicios) { s.staff = s.staff.filter((x) => x !== p.id); if (!s.staff.length) s.staff = ed.staff.map((x) => x.id); }
+          drawStaff(); drawSvc();
+        } });
+        staffBox.append(el("div", { class: "fgrid" }, field("Nombre", n), field("Especialidad", r), el("div", { class: "f" }, el("span", null, " "), del), el("div", { class: "f wide" }, idTxt)));
+      }
+      addStaff.disabled = ed.staff.length >= plan.maxStaff;
+      staffMsg.textContent = "Tu plan " + plan.nombre + " incluye hasta " + plan.maxStaff + " profesionales." + (addStaff.disabled ? " Para sumar más, consultanos por un plan superior." : "");
+    };
+    const addStaff = el("button", { type: "button", class: "ghost", textContent: "Agregar profesional", onclick: () => {
+      const id = "nuevo-" + Math.random().toString(36).slice(2, 6); ed.staff.push({ id, nombre: "", rol: "", _new: true }); drawStaff(); drawSvc();
+      const inputs = staffBox.querySelectorAll('input[placeholder="Nombre"]'); inputs[inputs.length - 1].focus();
+    } });
+    box.append(el("section", { class: "card" }, el("h2", null, "Equipo"),
+      el("p", { class: "sub" }, "Si cargás turnos a mano en Google Calendar, poné el nombre entre corchetes en el título, por ejemplo \"Color Ana [Caro]\"."),
+      staffBox, el("div", { class: "logo-row", style: "margin-top:10px" }, addStaff), staffMsg));
+
+    // Servicios
+    const tb = el("tbody");
+    const svcMsg = el("p", { class: "note" });
+    const drawSvc = () => {
+      tb.textContent = "";
+      for (const s of ed.servicios) {
+        const n = el("input", { type: "text", maxLength: 60, value: s.nombre, placeholder: "Nombre del servicio" }); n.oninput = () => { s.nombre = n.value; };
+        const ds = el("input", { type: "text", class: "desc", maxLength: 200, value: s.desc || "", placeholder: "Qué incluye (opcional, lo usa Cita)" }); ds.oninput = () => { s.desc = ds.value; };
+        const d = el("select"); for (const m of DURS) d.append(el("option", { value: String(m), textContent: fmtDur(m) })); d.value = String(s.dur); d.onchange = () => { s.dur = Number(d.value); };
+        const pr = el("input", { type: "number", min: 0, step: 500, value: s.precio, inputMode: "numeric" }); pr.oninput = () => { s.precio = Math.max(0, Math.round(Number(pr.value) || 0)); };
+        const who = el("div", { class: "who" });
+        for (const p of ed.staff) {
+          const cb = el("input", { type: "checkbox", checked: s.staff.includes(p.id) });
+          cb.onchange = () => { if (!cb.checked && s.staff.length === 1) { cb.checked = true; svcMsg.textContent = "Cada servicio necesita al menos una persona."; return; } s.staff = ed.staff.map((x) => x.id).filter((id) => (id === p.id ? cb.checked : s.staff.includes(id))); };
+          who.append(el("label", null, cb, p.nombre || "(sin nombre)"));
+        }
+        const del = el("button", { type: "button", class: "ghost", textContent: "Quitar", onclick: () => { if (ed.servicios.length === 1) { svcMsg.textContent = "Tiene que quedar al menos un servicio."; return; } ed.servicios = ed.servicios.filter((x) => x !== s); drawSvc(); } });
+        tb.append(el("tr", null, el("td", { style: "width:36%" }, n, ds), el("td", null, d), el("td", { style: "width:16%" }, pr), el("td", null, who), el("td", null, del)));
+      }
+    };
+    box.append(el("section", { class: "card" }, el("h2", null, "Servicios y precios"),
+      el("div", { class: "tbl-scroll" }, el("table", { class: "etbl" }, el("thead", null, el("tr", null, el("th", null, "Servicio"), el("th", null, "Duración"), el("th", null, "Precio ($)"), el("th", null, "Quién lo hace"), el("th", null, ""))), tb)),
+      el("div", { class: "logo-row", style: "margin-top:10px" }, el("button", { type: "button", class: "ghost", textContent: "Agregar servicio", onclick: () => {
+        if (ed.servicios.length >= 60) return; ed.servicios.push({ id: "", nombre: "", dur: 60, precio: 0, staff: ed.staff.map((x) => x.id), desc: "" }); drawSvc();
+        const inputs = tb.querySelectorAll('input[placeholder="Nombre del servicio"]'); inputs[inputs.length - 1].focus();
+      } })), svcMsg));
+
+    // Seña
+    const sn = ed.sena;
+    const on = el("input", { type: "checkbox", checked: sn.on });
+    const num = (k, step) => { const i = el("input", { type: "number", min: 0, step, value: sn[k], inputMode: "numeric" }); i.oninput = () => { sn[k] = Number(i.value) || 0; }; return i; };
+    const txt = (k, max, ph) => { const i = el("input", { type: "text", maxLength: max, value: sn[k] || "", placeholder: ph || "" }); i.oninput = () => { sn[k] = i.value; }; return i; };
+    const senaFields = el("div", { class: "fgrid" },
+      field("Porcentaje de seña", num("pct", 5)), field("En servicios desde ($)", num("desde", 1000)),
+      field("Cómo se paga", txt("pago", 160, "link de Mercado Pago o alias de transferencia")), field("Plazo para pagarla", txt("plazo", 100, "dentro de las 2 horas de reservar")),
+      field("Si el cliente cancela", txt("devol", 300), true));
+    const paintSena = () => senaFields.querySelectorAll("input").forEach((i) => (i.disabled = !on.checked));
+    on.onchange = () => { sn.on = on.checked; paintSena(); }; paintSena();
+    box.append(el("section", { class: "card" }, el("h2", null, "Seña"), el("label", { class: "check", style: "margin:6px 0 12px" }, on, "Pedir seña para confirmar el turno"), senaFields));
+
+    // Guardar
+    const msg = el("p", { class: "msg" }), okMsg = el("p", { class: "ok-msg" });
+    const ro = el("div", { class: "card ro", hidden: true });
+    const save = el("button", { type: "button", class: "primary", textContent: "Guardar cambios" });
+    save.onclick = async () => {
+      msg.textContent = ""; okMsg.textContent = ""; ro.hidden = true; save.disabled = true; save.textContent = "Guardando…";
+      const payload = JSON.parse(JSON.stringify(ed)); payload.staff = payload.staff.map(({ _new, ...p }) => p);
+      const r = await fetch("/api/negocio", { method: "POST", credentials: "same-origin", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ negocio: payload }) });
+      const d = await r.json().catch(() => null);
+      save.disabled = false; save.textContent = "Guardar cambios";
+      if (r.status === 401) { show("vLogin"); $("logout").hidden = true; return; }
+      if (r.status === 409 && d && d.readonly) {
+        ro.hidden = false; ro.textContent = "";
+        const ta = el("textarea", { readOnly: true, value: d.json });
+        ro.append(el("h2", null, "Falta un paso para publicar los cambios"),
+          el("p", { class: "sub" }, "Esta instalación está en Vercel, que no guarda archivos. Copiá este texto y pegalo en Vercel → Settings → Environment Variables → NEGOCIO_JSON. Después tocá Redeploy."),
+          ta, el("div", { class: "logo-row", style: "margin-top:8px" }, el("button", { type: "button", class: "primary", textContent: "Copiar", onclick: (e) => copyText(d.json, e.target) })));
+        return;
+      }
+      if (!r.ok) { msg.textContent = (d && d.error) || "No se pudo guardar."; return; }
+      CFG.negocio = d.negocio; CFG.ejemplo = false; useConfig(CFG); renderShare(); renderEditor(); showTab("negocio");
+      $("edOk").textContent = "Guardado. La página de turnos y Cita ya usan los datos nuevos.";
+    };
+    const backup = el("button", { type: "button", class: "ghost", textContent: "Descargar copia", onclick: () => {
+      const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(CFG.negocio, null, 2)], { type: "application/json" }));
+      a.download = "negocio-" + (slug(CFG.negocio.nombre) || "citabot") + ".json"; document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+    } });
+    okMsg.id = "edOk";
+    box.append(ro, el("div", { class: "save-bar" }, el("div", { class: "grow" }, okMsg, msg), backup, el("a", { class: "ghost", href: "/", target: "_blank", textContent: "Ver la página" }), save));
+    drawStaff(); drawSvc();
+    if (CFG.ejemplo) okMsg.textContent = "Estás viendo datos de ejemplo. Cambialos por los de tu negocio y tocá Guardar.";
+  }
+  function shrink(file) {
+    return new Promise((res, rej) => {
+      const url = URL.createObjectURL(file), img = new Image();
+      img.onload = () => {
+        const w0 = img.naturalWidth || 200, h0 = img.naturalHeight || 200, k = Math.min(1, 200 / Math.max(w0, h0));
+        const cv = document.createElement("canvas"); cv.width = Math.max(1, Math.round(w0 * k)); cv.height = Math.max(1, Math.round(h0 * k));
+        cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+        try { res(cv.toDataURL("image/png")); } catch (e) { rej(e); }
+      };
+      img.onerror = () => { URL.revokeObjectURL(url); rej(new Error("imagen")); };
+      img.src = url;
+    });
+  }
+  init().catch(() => show("vOff"));
+})();
+</script>
+</body>
+</html>
