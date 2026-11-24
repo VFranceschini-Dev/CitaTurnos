@@ -58,6 +58,7 @@ function systemPrompt(cfg) {
     "- Seña: " + senaPolicy(cfg),
     cfg.sena.on && "- Seña por servicio: " + (cfg.servicios.filter((s) => senaFor(cfg, s)).map((s) => s.nombre + " " + money(senaFor(cfg, s))).join(", ") || "ningún servicio llega al mínimo"),
     cfg.cancelacion && "- Cancelaciones: " + cfg.cancelacion,
+    cfg.cancelarHasta && "- Cancelar online: solo hasta " + (cfg.cancelarHasta >= 60 ? cfg.cancelarHasta / 60 + " h" : cfg.cancelarHasta + " min") + " antes del turno. Después, el cliente tiene que hablar con el negocio.",
     cfg.whatsapp && "- WhatsApp del negocio: " + cfg.whatsapp,
     cfg.instagram && "- Instagram: @" + cfg.instagram,
     "- Equipo: " + cfg.staff.map((p) => p.nombre + " (" + p.id + (p.rol ? ", " + p.rol : "") + ")").join(", "),
@@ -120,7 +121,7 @@ export default async function handler(req, res) {
   if (!aiOn) return res.status(503).json({ error: "La IA no está activada en este plan" });
 
   const ip = clientIp(req);
-  if (limited("chat:" + ip, Number(process.env.RATE_LIMIT) || 60, WINDOW_MS)) return res.status(429).json({ error: "Demasiados mensajes. Probá de nuevo en unos minutos." });
+  if (await limited("chat:" + ip, Number(process.env.RATE_LIMIT) || 60, WINDOW_MS)) return res.status(429).json({ error: "Demasiados mensajes. Probá de nuevo en unos minutos." });
 
   let body = req.body;
   if (typeof body === "string") { try { body = JSON.parse(body); } catch { body = null; } }

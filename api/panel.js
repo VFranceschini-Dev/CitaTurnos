@@ -91,7 +91,7 @@ export default async function handler(req, res) {
   if (!body) return res.status(400).json({ error: "Pedido inválido" });
 
   if (body.action === "login") {
-    if (limited("panel-login:" + ip, 8, 15 * 60000)) return res.status(429).json({ error: "Demasiados intentos. Esperá 15 minutos." });
+    if (await limited("panel-login:" + ip, 8, 15 * 60000)) return res.status(429).json({ error: "Demasiados intentos. Esperá 15 minutos." });
     if (!checkPassword(body.password)) return res.status(401).json({ error: "Contraseña incorrecta" });
     res.setHeader("Set-Cookie", sessionCookie(req));
     return res.status(200).json({ ok: true });

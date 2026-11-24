@@ -15,6 +15,7 @@ export default {
   intervalo: 30,
   diasAgenda: 14,
   anticipacion: 60,
+  cancelarHasta: 1440,
   horarios: {
     domingo: [],
     lunes: [],

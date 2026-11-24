@@ -26,7 +26,8 @@ Lista para poner en marcha CitaBot en un negocio. Lleva entre 2 y 5 días hábil
    - Para recordatorios: `WHATSAPP_TOKEN`, `WHATSAPP_PHONE_NUMBER_ID` y `CRON_SECRET`.
 4. Opcional: conectá un dominio en **Settings → Domains** (por ejemplo `turnos.negocio.com.ar`).
 5. **Redeploy**.
-6. Recordatorios en Vercel: configurá un cron externo (por ejemplo cron-job.org) que llame cada 10 minutos a `https://<dominio>/api/reminders` con el encabezado `Authorization: Bearer <CRON_SECRET>`.
+6. Límites contra abuso en Vercel: creá una base Upstash Redis gratis (o Vercel KV, desde Storage en el proyecto) y cargá `UPSTASH_REDIS_REST_URL` y `UPSTASH_REDIS_REST_TOKEN` (Vercel KV crea `KV_REST_API_URL` y `KV_REST_API_TOKEN` solo). Sin esto, cada instancia de Vercel cuenta por separado y los límites de reservas y de intentos de contraseña casi no frenan nada. Después hacé **Redeploy**.
+7. Recordatorios en Vercel: configurá un cron externo (por ejemplo cron-job.org) que llame cada 10 minutos a `https://<dominio>/api/reminders` con el encabezado `Authorization: Bearer <CRON_SECRET>`.
 
 ### Opción B: servidor propio con Docker
 

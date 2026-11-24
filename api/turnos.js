@@ -13,7 +13,7 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   if (req.method !== "POST") { res.setHeader("Allow", "POST"); return res.status(405).json({ error: "Método no permitido" }); }
   const ip = clientIp(req);
-  if (limited("turnos:" + ip, 120, 10 * 60000)) return res.status(429).json({ error: "Demasiadas consultas. Probá en unos minutos." });
+  if (await limited("turnos:" + ip, 120, 10 * 60000)) return res.status(429).json({ error: "Demasiadas consultas. Probá en unos minutos." });
   const body = readBody(req);
   const fn = body && ACTIONS[body.action];
   if (!fn) return res.status(400).json({ error: "Pedido inválido" });
