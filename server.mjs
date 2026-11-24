@@ -28,6 +28,7 @@ const PUBLIC = new Set(["index.html", "panel.html"]); // archivos sueltos que se
 const PAGES = { "/": "index.html", "/panel": "panel.html", "/panel/": "panel.html" };
 const PUBLIC_DIRS = ["assets"];                    // carpetas públicas
 const PORT = Number(process.env.PORT) || 3000;
+const MAX_BODY = 500000; // bytes: alcanza para los datos del negocio con logo (hasta 400 KB, ver api/negocio.js)
 const HOST = process.env.HOST || "0.0.0.0";
 
 const server = createServer(async (req, res) => {
@@ -39,14 +40,16 @@ const server = createServer(async (req, res) => {
 
   const handler = ROUTES[url.pathname];
   if (handler) {
-    let raw = "", tooBig = false;
-    for await (const chunk of req) { raw += chunk; if (raw.length > 200000) { tooBig = true; break; } }
+    // Se juntan los bytes y se pasan a texto al final, para no cortar letras como "ñ" o "á" entre pedazos.
+    const chunks = []; let size = 0, tooBig = false;
+    for await (const chunk of req) { size += chunk.length; if (size > MAX_BODY) { tooBig = true; break; } chunks.push(chunk); }
+    const raw = Buffer.concat(chunks).toString("utf8");
     const shim = {
       status(code) { res.statusCode = code; return shim; },
       setHeader(k, v) { res.setHeader(k, v); return shim; },
       json(obj) { res.setHeader("Content-Type", "application/json; charset=utf-8"); res.end(JSON.stringify(obj)); return shim; },
     };
-    if (tooBig) return shim.status(413).json({ error: "La conversación es demasiado larga" });
+    if (tooBig) return shim.status(413).json({ error: "El pedido es demasiado grande" });
     let body = null; try { body = raw ? JSON.parse(raw) : null; } catch {}
     const query = Object.fromEntries(url.searchParams);
     try { return await handler({ method: req.method, url: req.url, query, headers: req.headers, socket: req.socket, body }, shim); }

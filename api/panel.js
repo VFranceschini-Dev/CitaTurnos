@@ -104,7 +104,7 @@ export default async function handler(req, res) {
 
   if (body.action === "cancel") {
     const eventId = str(body.eventId, 200);
-    const staff = str(body.staff, 30).toLowerCase();
+    const staff = str(body.staff, 30); // clave de GOOGLE_STAFF_CALENDARS; vacío = calendario principal
     if (!eventId) return res.status(400).json({ error: "Falta el turno" });
     try {
       const cal = calendarFor(staff);
