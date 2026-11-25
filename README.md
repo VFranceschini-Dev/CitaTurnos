@@ -4,6 +4,8 @@ CitaBot es un producto de **</>vlf_ Soluciones IT**. Esta carpeta tiene la versi
 
 © VLF Soluciones IT. Todos los derechos reservados. Contacto: @vlf_soluciones.it.
 
+> **Nuevo producto:** en la carpeta [`aula/`](aula/README.md) está **AulaPlan**, el sistema de planificación de clases para docentes y escuelas. Es independiente de CitaBot.
+
 ## Cómo funciona
 
 Cada negocio tiene **su propia instalación**, en Vercel o en un servidor con Docker, y su propio dominio o link:

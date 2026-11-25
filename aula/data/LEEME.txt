@@ -1,0 +1,1 @@
+Acá se guardan los datos reales de AulaPlan (aulaplan.json). No se suben a GitHub.
