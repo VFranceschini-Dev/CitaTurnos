@@ -19,7 +19,7 @@ if (existsSync(join(root, ".env"))) {
 const ROUTES = {};
 for (const name of ["chat", "config", "turnos", "negocio", "reminders", "panel"]) ROUTES["/api/" + name] = (await import(`./api/${name}.js`)).default;
 const { runReminders } = await import("./lib/reminders.js");
-const { calendarEnabled } = await import("./lib/google-calendar.js");
+const { calendarEnabled, agendaKind } = await import("./lib/agenda.js");
 const { whatsappEnabled } = await import("./lib/whatsapp.js");
 const { emailEnabled } = await import("./lib/email.js");
 const { plan, loadConfig, isExample } = await import("./lib/negocio.js");
@@ -78,7 +78,7 @@ let reminderTimer = null;
 server.listen(PORT, HOST, () => {
   console.log("Demo en http://localhost:" + PORT + (process.env.QWEN_API_KEY && plan().ia ? " (IA con Qwen activada)" : " (sin IA: modo con botones)"));
   console.log("Negocio: " + loadConfig().nombre + (isExample() ? " (datos de ejemplo: cargá los reales en /panel → Mi negocio)" : "") + " · plan " + plan().nombre);
-  console.log("Google Calendar: " + (calendarEnabled() ? "conectado" : "no configurado (no se pueden reservar turnos)"));
+  console.log("Agenda: " + ({ google: "Google Calendar", archivo: "propia, en data/turnos.json", redis: "propia, en Redis" }[agendaKind()] || "no configurada (no se pueden reservar turnos)"));
   const canales = [whatsappEnabled() && "WhatsApp", emailEnabled() && "mail"].filter(Boolean);
   if (calendarEnabled() && canales.length && plan().recordatorios) {
     const every = Math.max(1, Number(process.env.REMINDER_CHECK_MINUTES) || 5);
@@ -88,7 +88,7 @@ server.listen(PORT, HOST, () => {
     reminderTimer = setInterval(tick, every * 60000);
     console.log(`Recordatorios por ${canales.join(" y ")}: activos (${Number(process.env.REMINDER_HOURS) || 24} h antes, revisión cada ${every} min)`);
   } else {
-    console.log("Recordatorios: desactivados (falta Google Calendar, WhatsApp o el mail, o el plan no los incluye)");
+    console.log("Recordatorios: desactivados (falta la agenda, WhatsApp o el mail, o el plan no los incluye)");
   }
 });
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { clearInterval(reminderTimer); server.close(() => process.exit(0)); });

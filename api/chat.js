@@ -7,7 +7,7 @@ import { loadConfig, plan, money, senaFor, senaPolicy, horariosTexto, findStaff 
 import { availability, book, cancel, handoff, openDays } from "../lib/turnos.js";
 import { localParts, dayLabel, hm, TZ } from "../lib/tz.js";
 import { whatsappEnabled } from "../lib/whatsapp.js";
-import { calendarEnabled } from "../lib/google-calendar.js";
+import { calendarEnabled } from "../lib/agenda.js";
 import { emailEnabled } from "../lib/email.js";
 
 const TOOLS = [

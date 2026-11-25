@@ -1,5 +1,5 @@
 // GET /api/config -> datos públicos del negocio y qué funciones están activas.
-import { calendarEnabled } from "../lib/google-calendar.js";
+import { calendarEnabled } from "../lib/agenda.js";
 import { whatsappEnabled } from "../lib/whatsapp.js";
 import { emailEnabled } from "../lib/email.js";
 import { loadConfig, plan, isExample, horariosTexto, senaPolicy, senaFor } from "../lib/negocio.js";

@@ -2,14 +2,14 @@
 // GET  /api/panel                         -> estado: { enabled, loggedIn, calendar, whatsapp }
 // GET  /api/panel?from=YYYY-MM-DD&to=...  -> turnos con todos los datos (requiere sesión)
 // POST /api/panel { action: "login", password } | { action: "logout" } | { action: "cancel", eventId, staff }
-import { calendarEnabled, allCalendars, listEvents, calendarFor, getEvent, deleteEvent, staffTagOf, isCitaEvent } from "../lib/google-calendar.js";
+import { calendarEnabled, agendaKind, allCalendars, listEvents, calendarFor, getEvent, deleteEvent, staffTagOf, isCitaEvent } from "../lib/agenda.js";
 import { whatsappEnabled, normalizePhone } from "../lib/whatsapp.js";
 import { phoneOf, clientOf } from "../lib/reminders.js";
 import { panelEnabled, checkPassword, sessionCookie, clearCookie, hasSession } from "../lib/panel-auth.js";
 import { clientIp, limited, readBody, str } from "../lib/http.js";
 import { isDay, localParts, zonedToDate, nextDay, TZ } from "../lib/tz.js";
 import { plan, loadConfig } from "../lib/negocio.js";
-import { avisarCancelacion } from "../lib/turnos.js";
+import { avisarCancelacion, book, blockTime } from "../lib/turnos.js";
 import { emailOf, emailRemindersOn } from "../lib/mail-turnos.js";
 
 function reminderState(p, phone, waOn) {
@@ -45,7 +45,7 @@ function toRow(e, cal, tz, waOn, mailOn) {
     code: p.code || "",
     precio: p.precio !== undefined && p.precio !== "" && Number.isFinite(Number(p.precio)) ? Number(p.precio) : null,
     sena: Number(p.sena) || 0,
-    origen: isCitaEvent(e) ? "cita" : p.vlf === "consulta" ? "consulta" : "manual",
+    origen: p.vlf === "consulta" ? "consulta" : p.origen === "panel" ? (p.tipo === "bloqueo" ? "bloqueo" : "manual") : isCitaEvent(e) ? "cita" : "manual",
     motivo: p.vlf === "consulta" ? String(p.motivo || "").slice(0, 300) : "",
     libre: e.transparency === "transparent",
     reminder: reminderState(p, phone, waOn),
@@ -68,11 +68,11 @@ export default async function handler(req, res) {
     const to = (req.query && req.query.to) || url.searchParams.get("to");
     const loggedIn = hasSession(req);
     if (!from) {
-      return res.status(200).json({ enabled: panelEnabled(), loggedIn, calendar: calendarEnabled(), whatsapp: whatsappEnabled() && plan().recordatorios, email: emailRemindersOn(), timezone: TZ(),
+      return res.status(200).json({ enabled: panelEnabled(), loggedIn, calendar: calendarEnabled(), whatsapp: whatsappEnabled() && plan().recordatorios, email: emailRemindersOn(), agenda: agendaKind(), timezone: TZ(),
         today: localParts(new Date()).day, plan: plan() });
     }
     if (!loggedIn) return res.status(401).json({ error: "Iniciá sesión para ver el panel" });
-    if (!calendarEnabled()) return res.status(404).json({ error: "Google Calendar no está configurado" });
+    if (!calendarEnabled()) return res.status(404).json({ error: "La agenda no está configurada" });
     if (!isDay(from) || !isDay(to) || to < from || (Date.parse(to) - Date.parse(from)) / 86400000 > 31) return res.status(400).json({ error: "Fechas inválidas" });
     try {
       const tz = TZ(), waOn = whatsappEnabled() && plan().recordatorios, mailOn = emailRemindersOn();
@@ -85,7 +85,7 @@ export default async function handler(req, res) {
       return res.status(200).json({ rows });
     } catch (e) {
       console.error("Panel:", e.message);
-      return res.status(502).json({ error: "No se pudo leer Google Calendar" });
+      return res.status(502).json({ error: agendaKind() === "google" ? "No se pudo leer Google Calendar" : "No se pudo leer la agenda" });
     }
   }
 
@@ -113,14 +113,29 @@ export default async function handler(req, res) {
     try {
       const cal = calendarFor(staff);
       const ev = await getEvent(cal, eventId);
-      if (!isCitaEvent(ev)) return res.status(403).json({ error: "Este turno se cargó a mano: cancelalo desde Google Calendar" });
+      // En Google Calendar, lo que el dueño cargó allá se borra allá. En la agenda propia se puede borrar todo desde el panel.
+      if (agendaKind() === "google" && !isCitaEvent(ev)) return res.status(403).json({ error: "Este turno se cargó a mano: cancelalo desde Google Calendar" });
       await deleteEvent(cal, eventId);
       const mailed = await avisarCancelacion(loadConfig(), ev);
       return res.status(200).json({ ok: true, mailed });
     } catch (e) {
       if (e.status === 404 || e.status === 410) return res.status(200).json({ ok: true, alreadyGone: true });
       console.error("Panel cancelar:", e.message);
-      return res.status(502).json({ error: "No se pudo cancelar en Google Calendar" });
+      return res.status(502).json({ error: "No se pudo cancelar el turno" });
+    }
+  }
+
+  if (body.action === "add" || body.action === "block") {
+    if (!calendarEnabled()) return res.status(404).json({ error: "La agenda no está configurada" });
+    try {
+      const cfg = loadConfig();
+      if (body.action === "block") { await blockTime(cfg, body); return res.status(200).json({ ok: true }); }
+      const r = await book(cfg, { servicio: body.servicio, fecha: body.fecha, hora: body.hora, profesional: body.profesional, nombre: body.nombre, telefono: body.telefono, email: body.email }, ip, { manual: true });
+      return res.status(200).json(r);
+    } catch (e) {
+      if (e.user) return res.status(e.status || 400).json({ error: e.message });
+      console.error("Panel agregar:", e.message);
+      return res.status(502).json({ error: "No se pudo guardar en la agenda" });
     }
   }
   return res.status(400).json({ error: "Acción desconocida" });

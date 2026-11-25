@@ -15,7 +15,7 @@ if (existsSync(join(root, ".env"))) {
     if (m && !line.trim().startsWith("#") && !(m[1] in process.env)) process.env[m[1]] = m[2].replace(/^["']|["']$/g, "");
   }
 }
-const { calendarEnabled, busyBlocks } = await import("../lib/google-calendar.js");
+const { calendarEnabled, busyBlocks } = await import("../lib/agenda.js");
 const { whatsappEnabled, normalizePhone, sendTemplate } = await import("../lib/whatsapp.js");
 const { runReminders } = await import("../lib/reminders.js");
 const { localParts, nextDay, dayLabel, hm } = await import("../lib/tz.js");
@@ -23,7 +23,7 @@ const { localParts, nextDay, dayLabel, hm } = await import("../lib/tz.js");
 const [cmd, arg] = process.argv.slice(2);
 try {
   if (cmd === "calendar") {
-    if (!calendarEnabled()) throw new Error("Falta GOOGLE_CALENDAR_ID o la cuenta de servicio");
+    if (!calendarEnabled()) throw new Error("No hay agenda: en Vercel falta Redis (UPSTASH_REDIS_REST_URL/TOKEN) o Google Calendar");
     const from = localParts(new Date()).day;
     let to = from; for (let i = 0; i < 6; i++) to = nextDay(to);
     const blocks = await busyBlocks(from, to);
