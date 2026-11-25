@@ -378,12 +378,18 @@ footer.vlf a:hover .wm { filter: brightness(1.15); }
 
   // ---------- Modo con botones (sin IA o plan Esencial) ----------
   const findSvc = (s) => N.servicios.find((x) => s.includes(x.nombre.toLowerCase())) || N.servicios.find((x) => s.includes(x.nombre.toLowerCase().split(/\s+/)[0]) && x.nombre.split(/\s+/)[0].length > 3);
-  const contactLine = () => { const wa = N.whatsapp ? " También podés escribirnos por WhatsApp al " + N.whatsapp + "." : ""; return wa; };
+  const contactLine = () => N.whatsapp ? " Escribinos por WhatsApp al " + N.whatsapp + "." : N.instagram ? " Escribinos por Instagram a @" + N.instagram + "." : "";
+  // Sin agenda online: explica cómo reservar y, si no hay WhatsApp ni Instagram, ofrece avisarle al equipo.
+  function noAgenda(prefix) {
+    const c = contactLine();
+    addMsg("bot", (prefix ? prefix + " " : "") + "Todavía no puedo ver la agenda ni reservar desde acá." + (c || " Si querés, le aviso al equipo para que te escriba."));
+    if (!c) addChoices([{ label: "Que me escriban", run: () => { addMsg("user", "Que me escriban"); pending = { step: "handoff-nombre", motivo: "Quiere reservar un turno" }; addMsg("bot", "¿Cómo te llamás?"); } }]);
+  }
   async function basicReply(text) {
     const s = text.toLowerCase();
     if (pending) return continuePending(text);
     if (/cancel|reprogram|cambiar (el|mi) turno|no (voy a )?pued/.test(s)) {
-      if (!cfg.calendar) { addMsg("bot", "Para cancelar o cambiar tu turno escribile al negocio." + contactLine()); return; }
+      if (!cfg.calendar) { addMsg("bot", "Para cancelar o cambiar tu turno escribile al negocio." + (contactLine() || " Pedí hablar con una persona y le aviso al equipo.")); return; }
       pending = { step: "codigo" }; addMsg("bot", "Pasame el código de tu reserva (empieza con CB-) y lo cancelo." + (N.cancelacion ? "\n" + N.cancelacion : "")); return;
     }
     if (/persona|humano|alguien|reclamo|queja|due[ñn]/.test(s)) { pending = { step: "handoff-nombre", motivo: "El cliente pidió hablar con una persona" }; addMsg("bot", "Claro. ¿Cómo te llamás? Así le aviso al equipo."); return; }
@@ -395,12 +401,12 @@ footer.vlf a:hover .wm { filter: brightness(1.15); }
     if (svc && /cu[aá]nto|precio|sale|cuesta|valor/.test(s)) { addMsg("bot", svc.nombre + ": " + money(svc.precio) + " (" + fmtDur(svc.dur) + ")." + (svc.sena ? " Pide seña de " + money(svc.sena) + "." : "")); return; }
     if (/cu[aá]nto|precio|sale|cuesta|valor|lista/.test(s)) { addMsg("bot", "Estos son los precios:\n" + N.servicios.map((x) => "- " + x.nombre + ": " + money(x.precio)).join("\n")); return; }
     if (svc) return pickService(svc);
-    if (!cfg.calendar) { addMsg("bot", "Por ahora los turnos se reservan por mensaje." + (contactLine() || " Escribinos por Instagram.")); return; }
+    if (!cfg.calendar) { noAgenda(); return; }
     addMsg("bot", "¿Qué servicio querés reservar?");
     addChoices(N.servicios.map((x) => ({ label: x.nombre, run: () => { addMsg("user", x.nombre); pickService(x); } })));
   }
   async function pickService(svc) {
-    if (!cfg.calendar) { addMsg("bot", svc.nombre + ": " + money(svc.precio) + ". Por ahora los turnos se reservan por mensaje." + contactLine()); return; }
+    if (!cfg.calendar) { noAgenda(svc.nombre + ": " + money(svc.precio) + " (" + fmtDur(svc.dur) + ")."); return; }
     setBusy(true); addEvent("Buscando horarios libres…");
     try {
       const d = await post("/api/turnos", { action: "disponibilidad", servicio: svc.id });
