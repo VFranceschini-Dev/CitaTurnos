@@ -8,7 +8,9 @@ import { phoneOf, clientOf } from "../lib/reminders.js";
 import { panelEnabled, checkPassword, sessionCookie, clearCookie, hasSession } from "../lib/panel-auth.js";
 import { clientIp, limited, readBody, str } from "../lib/http.js";
 import { isDay, localParts, zonedToDate, nextDay, TZ } from "../lib/tz.js";
-import { plan } from "../lib/negocio.js";
+import { plan, loadConfig } from "../lib/negocio.js";
+import { avisarCancelacion } from "../lib/turnos.js";
+import { emailOf, emailRemindersOn } from "../lib/mail-turnos.js";
 
 function reminderState(p, phone, waOn) {
   if (!waOn) return "desactivado";
@@ -18,7 +20,7 @@ function reminderState(p, phone, waOn) {
   return phone ? "pendiente" : "sin-celular";
 }
 
-function toRow(e, cal, tz, waOn) {
+function toRow(e, cal, tz, waOn, mailOn) {
   if (!e || e.status === "cancelled") return null;
   const p = (e.extendedProperties && e.extendedProperties.private) || {};
   let start, end, allDay = false;
@@ -49,6 +51,8 @@ function toRow(e, cal, tz, waOn) {
     reminder: reminderState(p, phone, waOn),
     reminderAt: p.reminderAt || "",
     reminderError: p.reminderError || "",
+    email: emailOf(e) || "",
+    emailReminder: !mailOn ? "desactivado" : p.emailReminder === "sent" ? "enviado" : p.emailReminder === "failed" ? "fallo" : p.emailReminder === "off" ? "desactivado" : emailOf(e) ? "pendiente" : "sin-mail",
     link: typeof e.htmlLink === "string" && e.htmlLink.startsWith("https://") ? e.htmlLink : "",
   };
 }
@@ -64,18 +68,18 @@ export default async function handler(req, res) {
     const to = (req.query && req.query.to) || url.searchParams.get("to");
     const loggedIn = hasSession(req);
     if (!from) {
-      return res.status(200).json({ enabled: panelEnabled(), loggedIn, calendar: calendarEnabled(), whatsapp: whatsappEnabled() && plan().recordatorios, timezone: TZ(),
+      return res.status(200).json({ enabled: panelEnabled(), loggedIn, calendar: calendarEnabled(), whatsapp: whatsappEnabled() && plan().recordatorios, email: emailRemindersOn(), timezone: TZ(),
         today: localParts(new Date()).day, plan: plan() });
     }
     if (!loggedIn) return res.status(401).json({ error: "Iniciá sesión para ver el panel" });
     if (!calendarEnabled()) return res.status(404).json({ error: "Google Calendar no está configurado" });
     if (!isDay(from) || !isDay(to) || to < from || (Date.parse(to) - Date.parse(from)) / 86400000 > 31) return res.status(400).json({ error: "Fechas inválidas" });
     try {
-      const tz = TZ(), waOn = whatsappEnabled() && plan().recordatorios;
+      const tz = TZ(), waOn = whatsappEnabled() && plan().recordatorios, mailOn = emailRemindersOn();
       const rows = [];
       for (const cal of allCalendars()) {
         const events = await listEvents(cal.id, zonedToDate(from, 0, tz), zonedToDate(nextDay(to), 0, tz));
-        for (const e of events) { const r = toRow(e, cal, tz, waOn); if (r && r.day >= from && r.day <= to) rows.push(r); }
+        for (const e of events) { const r = toRow(e, cal, tz, waOn, mailOn); if (r && r.day >= from && r.day <= to) rows.push(r); }
       }
       rows.sort((x, y) => (x.day + String(x.start).padStart(4, "0")).localeCompare(y.day + String(y.start).padStart(4, "0")));
       return res.status(200).json({ rows });
@@ -111,7 +115,8 @@ export default async function handler(req, res) {
       const ev = await getEvent(cal, eventId);
       if (!isCitaEvent(ev)) return res.status(403).json({ error: "Este turno se cargó a mano: cancelalo desde Google Calendar" });
       await deleteEvent(cal, eventId);
-      return res.status(200).json({ ok: true });
+      const mailed = await avisarCancelacion(loadConfig(), ev);
+      return res.status(200).json({ ok: true, mailed });
     } catch (e) {
       if (e.status === 404 || e.status === 410) return res.status(200).json({ ok: true, alreadyGone: true });
       console.error("Panel cancelar:", e.message);

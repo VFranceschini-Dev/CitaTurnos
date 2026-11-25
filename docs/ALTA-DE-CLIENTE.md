@@ -67,6 +67,22 @@ Seguí la sección "Recordatorios por WhatsApp" del README de `demo-turnos`. La 
 docker compose exec citabot node scripts/check.mjs whatsapp 3621234567
 ```
 
+## 4 bis. Mails al cliente con Gmail (opcional, cualquier plan)
+
+Con esto, el cliente que deja su mail recibe la confirmación con una invitación de calendario (el turno queda en su Google Calendar, con sus avisos), un recordatorio antes del turno (planes Profesional y Premium) y un aviso si el turno se cancela.
+
+1. Usá una cuenta de Gmail del negocio, por ejemplo `turnos.negocio@gmail.com`.
+2. Activá la **verificación en 2 pasos** en myaccount.google.com → Seguridad.
+3. Entrá a myaccount.google.com/apppasswords, creá una contraseña de aplicación llamada `CitaBot` y copiá las 16 letras.
+4. Cargá `SMTP_USER` (el mail) y `SMTP_PASS` (las 16 letras, sin espacios) y hacé **Redeploy** o reiniciá el contenedor.
+5. Probá:
+
+```powershell
+docker compose exec citabot node scripts/check.mjs email tu-mail@gmail.com
+```
+
+Gmail permite unos 500 mails por día. Los recordatorios por mail salen con el mismo cron (o el mismo ciclo en Docker) que los de WhatsApp.
+
 ## 5. Cargar los datos del negocio
 
 1. Entrá a `/panel` con la contraseña.

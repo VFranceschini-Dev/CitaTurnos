@@ -421,11 +421,24 @@ footer.vlf a:hover .wm { filter: brightness(1.15); }
     if (p.step === "nombre") { p.nombre = text.slice(0, 40); p.step = "telefono"; addMsg("bot", "Gracias, " + p.nombre + ". ¿Me pasás tu celular con característica? (por ejemplo 351 1234567)" + (cfg.whatsapp ? " Te mandamos un recordatorio por WhatsApp " + cfg.reminderHours + " h antes." : "")); return; }
     if (p.step === "telefono") {
       if (text.replace(/\D/g, "").length < 8) { addMsg("bot", "Ese número no parece completo. Pasame el celular con característica, por ejemplo 351 1234567."); return; }
+      p.telefono = text;
+      if (cfg.email) {
+        p.step = "email";
+        addMsg("bot", "¿Querés que te mandemos la confirmación por mail? Así agregás el turno a tu Google Calendar" + (cfg.emailReminders ? " y te llega un recordatorio antes" : "") + ". Escribí tu mail, o tocá \"Sin mail\".");
+        addChoices([{ label: "Sin mail", run: () => { addMsg("user", "Sin mail"); continuePending("no"); } }]);
+        return;
+      }
+      text = "";
+      p.step = "email";
+    }
+    if (p.step === "email") {
+      const mail = text.trim();
+      if (mail && !/^no$/i.test(mail) && !/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(mail)) { addMsg("bot", "Ese mail no parece completo. Escribilo así: nombre@gmail.com, o tocá \"Sin mail\"."); return; }
       pending = null; setBusy(true);
       try {
-        const r = await post("/api/turnos", { action: "reservar", servicio: p.svc.id, fecha: p.fecha, hora: p.hora, nombre: p.nombre, telefono: text });
+        const r = await post("/api/turnos", { action: "reservar", servicio: p.svc.id, fecha: p.fecha, hora: p.hora, nombre: p.nombre, telefono: p.telefono, email: /^no$/i.test(mail) ? "" : mail });
         onBooked(r);
-        addMsg("bot", "¡Listo! Te reservé " + r.servicio + " el " + r.dia + " a las " + r.hora + " con " + r.profesional + ".\nCódigo de reserva: " + r.codigo + (p.svc.sena ? "\nSeña: " + r.sena + "." : "") + "\n" + r.recordatorio + ".");
+        addMsg("bot", "¡Listo! Te reservé " + r.servicio + " el " + r.dia + " a las " + r.hora + " con " + r.profesional + ".\nCódigo de reserva: " + r.codigo + (p.svc.sena ? "\nSeña: " + r.sena + "." : "") + "\n" + r.recordatorio + "." + (r.email && r.email.startsWith("Le mandamos") ? "\nTe mandamos la confirmación por mail, con la invitación para tu calendario." : ""));
       } catch (e) { addMsg("bot", e.message); if (e.status === 409) pickService(p.svc); }
       finally { setBusy(false); }
       return;

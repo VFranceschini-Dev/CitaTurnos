@@ -265,7 +265,7 @@ h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin
       </div>
       <p class="msg" id="mainMsg" role="alert"></p>
       <div id="list" style="display:flex;flex-direction:column;gap:14px"></div>
-      <p class="note">Los turnos cargados a mano se editan y cancelan desde Google Calendar. Para que Cita sepa de quién es cada turno, poné el profesional entre corchetes en el título, por ejemplo "Color Ana [Caro]", y para el recordatorio agregá "Tel: 351 1234567" en la descripción. Las consultas que Cita deriva aparecen en tu calendario como eventos "disponibles" que no ocupan horario: borralas cuando las respondas.</p>
+      <p class="note">Los turnos cargados a mano se editan y cancelan desde Google Calendar. Para que Cita sepa de quién es cada turno, poné el profesional entre corchetes en el título, por ejemplo "Color Ana [Caro]", y para el recordatorio agregá "Tel: 351 1234567" (y, si querés que le llegue por mail, "Email: cliente@gmail.com") en la descripción. Las consultas que Cita deriva aparecen en tu calendario como eventos "disponibles" que no ocupan horario: borralas cuando las respondas.</p>
     </div>
   </section>
       </div>
@@ -312,6 +312,7 @@ h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin
   const addDays = (day, n) => { const [y, m, d] = day.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d + n)).toISOString().slice(0, 10); };
   const dow = (day) => { const [y, m, d] = day.split("-").map(Number); return new Date(Date.UTC(y, m - 1, d)).getUTCDay(); };
   const label = (day) => { const [, m, d] = day.split("-").map(Number); return DIAS[dow(day)] + " " + d + "/" + m; };
+  const MAIL_REMINDER = { enviado: "Mail enviado", pendiente: "Mail pendiente", fallo: "Mail falló", "sin-mail": "Sin mail" };
   const REMINDER = { enviado: "Recordatorio enviado", pendiente: "Recordatorio pendiente", fallo: "Recordatorio falló", "sin-celular": "Sin celular", desactivado: "Sin recordatorios" };
 
   // Datos del negocio (Mi negocio): nombres del equipo y precios para los turnos cargados a mano.
@@ -442,7 +443,10 @@ h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin
     else {
       pill(r.origen === "cita" ? "cita" : "", r.origen === "cita" ? "Reservado por Cita" : "Cargado a mano");
       if (r.libre) pill("", "Marcado como disponible");
-      else pill(r.reminder, REMINDER[r.reminder] || r.reminder, r.reminder === "fallo" ? r.reminderError : r.reminderAt ? "Enviado: " + new Date(r.reminderAt).toLocaleString("es-AR") : "");
+      else {
+        if (r.reminder !== "desactivado" || r.emailReminder === "desactivado") pill(r.reminder, REMINDER[r.reminder] || r.reminder, r.reminder === "fallo" ? r.reminderError : r.reminderAt ? "Enviado: " + new Date(r.reminderAt).toLocaleString("es-AR") : "");
+        if (r.emailReminder && r.emailReminder !== "desactivado") pill(r.emailReminder === "sin-mail" ? "sin-celular" : r.emailReminder, MAIL_REMINDER[r.emailReminder] || r.emailReminder, r.email || "");
+      }
     }
     info.append(meta);
 
@@ -595,8 +599,8 @@ h1 { font-family: var(--font-display); font-size: clamp(22px, 3vw, 28px); margin
     const detalle = rows.filter((r) => !r.libre).map((r) => { const p = priceOf(r); return {
       Fecha: f(r.day), "Día": DIAS[dow(r.day)], Hora: r.allDay ? "Todo el día" : hm(r.start), Hasta: r.allDay ? "" : (r.end >= 1440 ? "24:00" : hm(r.end)),
       Profesional: staffLabel(r.staff), Cliente: r.cliente || r.title, "Teléfono": r.telefono ? (/^\d+$/.test(r.telefono) ? "+" + r.telefono : r.telefono) : "",
-      Tratamiento: r.servicio || "", Precio: p == null ? "" : p, "Seña": r.sena || "", Estado: r.day + " " + hm(r.start) < nk ? "Realizado" : "Agendado",
-      Origen: r.origen === "cita" ? "Cita" : "Cargado a mano", "Código": r.code, Recordatorio: REMINDER[r.reminder] || r.reminder }; });
+      Mail: r.email || "", Tratamiento: r.servicio || "", Precio: p == null ? "" : p, "Seña": r.sena || "", Estado: r.day + " " + hm(r.start) < nk ? "Realizado" : "Agendado",
+      Origen: r.origen === "cita" ? "Cita" : "Cargado a mano", "Código": r.code, Recordatorio: REMINDER[r.reminder] || r.reminder, "Recordatorio por mail": MAIL_REMINDER[r.emailReminder] || "" }; });
     const name = "turnos-" + ((bizName || "negocio").toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "negocio") + "-" + weekStart + ".xlsx";
     if (!window.XLSX) { $("mainMsg").textContent = "No se pudo cargar el generador de Excel. Revisá la conexión a internet y probá de nuevo."; return; }
     const wb = XLSX.utils.book_new(); const ws = XLSX.utils.json_to_sheet(detalle.length ? detalle : [{ Fecha: "Sin turnos esta semana" }]);

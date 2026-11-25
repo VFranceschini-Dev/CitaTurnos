@@ -21,6 +21,7 @@ for (const name of ["chat", "config", "turnos", "negocio", "reminders", "panel"]
 const { runReminders } = await import("./lib/reminders.js");
 const { calendarEnabled } = await import("./lib/google-calendar.js");
 const { whatsappEnabled } = await import("./lib/whatsapp.js");
+const { emailEnabled } = await import("./lib/email.js");
 const { plan, loadConfig, isExample } = await import("./lib/negocio.js");
 
 const TYPES = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg", ".svg": "image/svg+xml", ".webp": "image/webp", ".ico": "image/x-icon" };
@@ -78,15 +79,16 @@ server.listen(PORT, HOST, () => {
   console.log("Demo en http://localhost:" + PORT + (process.env.QWEN_API_KEY && plan().ia ? " (IA con Qwen activada)" : " (sin IA: modo con botones)"));
   console.log("Negocio: " + loadConfig().nombre + (isExample() ? " (datos de ejemplo: cargá los reales en /panel → Mi negocio)" : "") + " · plan " + plan().nombre);
   console.log("Google Calendar: " + (calendarEnabled() ? "conectado" : "no configurado (no se pueden reservar turnos)"));
-  if (calendarEnabled() && whatsappEnabled() && plan().recordatorios) {
+  const canales = [whatsappEnabled() && "WhatsApp", emailEnabled() && "mail"].filter(Boolean);
+  if (calendarEnabled() && canales.length && plan().recordatorios) {
     const every = Math.max(1, Number(process.env.REMINDER_CHECK_MINUTES) || 5);
     const tick = () => runReminders().then((r) => { if (r && (r.sent || r.failed)) console.log("Recordatorios:", JSON.stringify(r)); })
       .catch((e) => console.error("Recordatorios:", e.message));
     setTimeout(tick, 10000);
     reminderTimer = setInterval(tick, every * 60000);
-    console.log(`Recordatorios por WhatsApp: activos (${Number(process.env.REMINDER_HOURS) || 24} h antes, revisión cada ${every} min)`);
+    console.log(`Recordatorios por ${canales.join(" y ")}: activos (${Number(process.env.REMINDER_HOURS) || 24} h antes, revisión cada ${every} min)`);
   } else {
-    console.log("Recordatorios por WhatsApp: desactivados (falta Google Calendar, WhatsApp o el plan no los incluye)");
+    console.log("Recordatorios: desactivados (falta Google Calendar, WhatsApp o el mail, o el plan no los incluye)");
   }
 });
 for (const sig of ["SIGTERM", "SIGINT"]) process.on(sig, () => { clearInterval(reminderTimer); server.close(() => process.exit(0)); });

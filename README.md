@@ -16,6 +16,7 @@ Cada negocio tiene **su propia instalación**, en Vercel o en un servidor con Do
 - **Cita** (con IA, en los planes Profesional y Premium) responde, consulta la agenda, reserva, cancela con el código de reserva y deriva a una persona. En el plan Esencial funciona con botones.
 - **Google Calendar** es la agenda real. Lo que el negocio carga a mano también ocupa el horario.
 - **Recordatorios por WhatsApp** 24 h antes (planes Profesional y Premium).
+- **Mails con Gmail** (opcional): si el cliente deja su mail, recibe la confirmación con una invitación que agrega el turno a su Google Calendar, un recordatorio antes del turno (planes Profesional y Premium) y un aviso si se cancela. Se configura con `SMTP_USER` y `SMTP_PASS`.
 
 Toda la lógica de turnos corre en el servidor: precios, duraciones, horarios y disponibilidad salen de los datos del negocio, no de lo que mande el navegador.
 
@@ -64,6 +65,7 @@ Sin Google Calendar, la página muestra la información del negocio pero no rese
 | `api/reminders.js` | Recordatorios para un cron externo (Vercel). |
 | `lib/turnos.js` | Lógica de turnos: horarios libres, reservas, cancelaciones y consultas. |
 | `lib/negocio.js` | Datos del negocio, validación y planes. |
+| `lib/email.js` y `lib/mail-turnos.js` | Envío de mails por Gmail (SMTP) con invitación de calendario. |
 | `config/negocio-ejemplo.js` | Datos de ejemplo hasta que el dueño cargue los suyos. |
 | `data/` | En Docker, los datos reales del negocio (`negocio.json`). No se suben a GitHub. |
 | `secrets/` | Clave de la cuenta de servicio de Google. No se sube a GitHub. |

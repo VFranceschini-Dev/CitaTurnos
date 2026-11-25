@@ -1,6 +1,7 @@
 // GET /api/config -> datos públicos del negocio y qué funciones están activas.
 import { calendarEnabled } from "../lib/google-calendar.js";
 import { whatsappEnabled } from "../lib/whatsapp.js";
+import { emailEnabled } from "../lib/email.js";
 import { loadConfig, plan, isExample, horariosTexto, senaPolicy, senaFor } from "../lib/negocio.js";
 import { TZ } from "../lib/tz.js";
 
@@ -12,6 +13,8 @@ export default function handler(req, res) {
     ai: Boolean(process.env.QWEN_API_KEY) && p.ia,
     calendar,
     whatsapp: calendar && whatsappEnabled() && p.recordatorios,
+    email: calendar && emailEnabled(),
+    emailReminders: calendar && emailEnabled() && p.recordatorios,
     reminderHours: Number(process.env.REMINDER_HOURS) || 24,
     timezone: TZ(),
     plan: { id: p.id, nombre: p.nombre, maxStaff: p.maxStaff, ia: p.ia, recordatorios: p.recordatorios },
